@@ -1,7 +1,7 @@
 {
 const CFG=window.TIMELINE_CONFIG||{},SNAP=window.TIMELINE_SNAPSHOT;
 // 세로줄 9개와, 그것을 묶는 분야 6개. 음악만 안에서 네 줄로 나뉜다.
-const LANES=['한국사','세계사','클래식','록','전자음악','기타 음악','영화','사상','기타'],W=[1.15,2,.85,.95,.85,.85,.85,.85,.85];
+const LANES=['한국사','세계사','클래식','락','전자음악','기타 음악','영화','사상','기타'],W=[1.15,2,.85,.95,.85,.85,.85,.85,.85];
 const GROUPS=[['🇰🇷','한국사',[0]],['🌍','세계사',[1]],['🎵','음악',[2,3,4,5]],['🎬','영화',[6]],['💡','사상',[7]],['🎨','기타',[8]]];
 const G=[0,1,2,2,2,2,3,4,5],col=i=>`var(--k${G[i]})`;
 const $=i=>document.getElementById(i),chart=$('chart');
@@ -39,13 +39,13 @@ if(!Array.isArray(on)||!on.length)on=[8,7,6,5,4,3,0,2,1]; // 화면이 좁으면
 
 function parse(raw){
   const rows=t=>{const h=t[0];return t.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])))};
-  const hist=reg=>split(reg)[0]==='한국'?0:1,MUS={'클래식':2,'록':3,'전자음악':4};
+  const hist=reg=>split(reg)[0]==='한국'?0:1,MUS={'클래식':2,'락':3,'전자음악':4};
   // 음악의 세부 분야: 세부유형 → 제목 → 속한 사조(사조면 담긴 항목) 순서로 찾고, 없으면 기타 음악
   const genre=(sub,name)=>{if(/^기타/.test(sub))return 5;const m=EM.detail.filter(d=>MUS[d[1]]||d[1]==='재즈');const f=(sub&&m.find(d=>d[2].test(sub)))||m.find(d=>d[3].test(name));return f?MUS[f[1]]??5:null};
   const lane=(type,sub,name,reg,near)=>type==='음악'?genre(sub,name)??near.find(i=>G[i]===2)??5:type==='영화'?6:type==='철학'?7:/문학|미술/.test(type)?8:
     type==='인물'?(/음악|작곡|가수|연주|밴드/.test(sub)?genre('',name)??near.find(i=>G[i]===2)??5:/영화|감독|배우/.test(sub)?6:/철학|사상/.test(sub)?7:/미술|화가|문학|작가|시인|건축/.test(sub)?8:near[0]??hist(reg)):hist(reg);
   const raws=rows(raw.items);
-  // 시대·사조의 분야는 "음악(록)"처럼 괄호 안에 장르를 적는다. "음악"만 적혀 있으면 이름으로 짐작한다.
+  // 시대·사조의 분야는 "음악(락)"처럼 괄호 안에 장르를 적는다. "음악"만 적혀 있으면 이름으로 짐작한다.
   const field=v=>{const m=String(v).match(/^(.*?)\s*[(（]\s*(.*?)\s*[)）]?\s*$/);return m?[m[1].trim(),m[2]]:[String(v).trim(),'']};
   const eras=rows(raw.eras).filter(r=>r['이름']&&num(r['시작연도'])!=null).map(r=>({era:true,key:r['이름'],name:clean(r['이름']),kind:[r['구분'],r['분야']].filter(Boolean).join(' · '),type:field(r['분야'])[0],sub:field(r['분야'])[1],s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(...field(r['분야']),clean(r['이름']),r['지역'],raws.filter(i=>i['유형']==='음악'&&split(i['시대·사조']).includes(r['이름'])).map(i=>genre(i['세부유형'],i['제목'])).filter(v=>v!=null)),region:r['지역'],sum:r['핵심 특징'],note:r['상세노트'],url:r['URL'],eras:[]}));
   const items=raws.filter(r=>r['제목']&&num(r['시작연도'])!=null).map(r=>({key:r['제목'],name:clean(r['제목']),type:r['유형'],sub:r['세부유형'],kind:[r['유형'],r['세부유형']].filter(Boolean).join(' · '),s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(r['유형'],r['세부유형'],clean(r['제목']),r['지역'],split(r['시대·사조']).map(k=>eras.find(e=>e.key===k)?.lane).filter(v=>v!=null)),region:r['지역'],sum:r['요약'],rel:r['관련 항목'],note:r['상세노트'],url:r['URL'],eras:split(r['시대·사조'])}));
