@@ -24,7 +24,7 @@ window.TIMELINE_SNAPSHOT={
    "바로크 음악",
    "BWV 1048 · 현악기 3+3+3과 통주저음",
    "",
-   "",
+   "https://www.youtube.com/watch?v=qr0f6t2UbOo",
    "https://docs.google.com/document/d/1un6mq1-kGVHlhq24fQHCZuaYNdmP9rmZO0r7tqUwN20/edit",
    "2026-12-22"
   ],
@@ -52,7 +52,7 @@ window.TIMELINE_SNAPSHOT={
    "고전주의 음악",
    "K. 550 · G단조 · 고전주의 교향곡",
    "",
-   "",
+   "https://www.youtube.com/watch?v=N1cexwLOvtY",
    "https://docs.google.com/document/d/1cEFJ9PsoRRt5lfbxxbfbHvnt8esG_Q2IKCPIRfXngJE/edit",
    "2026-12-22"
   ],
@@ -598,12 +598,12 @@ window.TIMELINE_SNAPSHOT={
   [
    "바로크 음악",
    "사조",
-   "음악",
+   "음악(클래식)",
    "1600",
    "1750",
    "유럽, 독일·오스트리아",
    "대위적 성부, 통주저음, 지속적 리듬과 모방이 특징인 음악 양식.",
-   "",
+   "https://www.youtube.com/watch?v=aryDMAP6oug",
    "https://docs.google.com/document/d/18qHz-Z6YpeAskgtU1RFZAiqsZdo9pyrJNj6POe_IuFU/edit"
   ],
   [
@@ -631,12 +631,12 @@ window.TIMELINE_SNAPSHOT={
   [
    "고전주의 음악",
    "사조",
-   "음악",
+   "음악(클래식)",
    "1750",
    "1820",
    "유럽, 독일·오스트리아",
    "주선율과 반주, 프레이징, 주제 대비와 소나타 형식",
-   "",
+   "https://www.youtube.com/watch?v=a9UApyClFKA",
    "https://docs.google.com/document/d/1T6fzahfQOwatzX1w0AviHyVGJZMO4Rs0FsVq9GW7Ib4/edit"
   ],
   [
@@ -664,23 +664,23 @@ window.TIMELINE_SNAPSHOT={
   [
    "낭만주의 음악",
    "사조",
-   "음악",
+   "음악(클래식)",
    "1820",
    "1900",
    "유럽",
    "개인의 내면, 서정성, 표현적 화성, 표제음악",
-   "",
+   "https://www.youtube.com/watch?v=xVuKQ9Pr0b8",
    "https://docs.google.com/document/d/1ZbVIEmYelwX5nKN9arNV7V9qZ3s8Sq_2fdHjAyIqd-U/edit"
   ],
   [
    "후기 낭만주의 음악",
    "사조",
-   "음악",
+   "음악(클래식)",
    "1870",
    "1914",
    "유럽, 독일·오스트리아",
    "확장된 반음계 화성, 대규모 관현악, 극적 서사",
-   "",
+   "https://www.youtube.com/watch?v=lvPvQsQ3tYU",
    "https://docs.google.com/document/d/1cVmwjXAEIRYVVYggLJnGQT4RwKyE_WKE1CWG3oxL4Ac/edit"
   ],
   [
@@ -697,23 +697,23 @@ window.TIMELINE_SNAPSHOT={
   [
    "음악 모더니즘",
    "사조",
-   "음악",
+   "음악(클래식)",
    "1900",
    "1945",
    "유럽",
    "조성·리듬·음색·형식의 재검토와 여러 새로운 작법",
-   "",
+   "https://www.youtube.com/watch?v=EkwqPJZe8ms",
    "https://docs.google.com/document/d/11PuDv95-ofSfXwNRasnCGEgAYW7YmuTjRxqmPH6Nitw/edit"
   ],
   [
    "비밥 (Bebop)",
    "사조",
-   "음악",
+   "음악(재즈)",
    "1940",
    "1950",
    "미국",
    "복잡한 화성, 빠른 템포, 즉흥연주",
-   "",
+   "https://www.youtube.com/watch?v=uX86kPGNLco",
    "https://docs.google.com/document/d/187LtT_T1kWgJ8CrC-hvxbH9dSq4XdDebu_frLb2DdDU/edit"
   ],
   [
@@ -735,29 +735,29 @@ window.TIMELINE_SNAPSHOT={
    "1952",
    "유럽",
    "전후 일상과 사회 현실, 로케이션 촬영",
-   "",
+   "https://www.youtube.com/watch?v=lP-TVGL7d8g",
    "https://docs.google.com/document/d/1I1yG-x_Sq0FTcvbahKDvfm_Cz6FejyYlY9zNf_ZGwhg/edit"
   ],
   [
    "쿨 재즈 (Cool Jazz)",
    "사조",
-   "음악",
+   "음악(재즈)",
    "1949",
    "1960",
    "미국",
    "절제된 음색·프레이징과 편곡",
-   "",
+   "https://www.youtube.com/watch?v=HdP0Xma4pSw",
    "https://docs.google.com/document/d/1JuyUvtfIxjq5GsTqB37uGHk7Pr95GPvpPXYWTpWzqO0/edit"
   ],
   [
    "하드 밥 (Hard Bop)",
    "사조",
-   "음악",
+   "음악(재즈)",
    "1954",
    "1965",
    "미국",
    "비밥의 발전, 블루스·가스펠·리듬의 강조",
-   "",
+   "https://www.youtube.com/watch?v=p5B4lRCGUGE",
    "https://docs.google.com/document/d/1RmDE1MQBsb35B5AFBgP2vmB5b4hOvM9lXvXGKuvLEKM/edit"
   ],
   [
@@ -768,7 +768,7 @@ window.TIMELINE_SNAPSHOT={
    "1968",
    "프랑스",
    "작가주의, 로케이션, 편집과 서사 관습의 실험",
-   "",
+   "https://www.youtube.com/watch?v=fOlDsR4DUfE",
    "https://docs.google.com/document/d/1MQM27IPuh_puE5RJir3A_-i2-Sn89L2z4NWPq9crObk/edit"
   ],
   [
@@ -796,23 +796,23 @@ window.TIMELINE_SNAPSHOT={
   [
    "펑크 록 (Punk Rock)",
    "사조",
-   "음악",
+   "음악(록)",
    "1975",
    "1980",
    "영국, 미국",
    "간결한 곡, 직접적 표현, DIY 문화",
-   "",
+   "https://www.youtube.com/watch?v=268C3N2dDYk",
    "https://docs.google.com/document/d/1t7-8jX0lJS02efrEbMazVlvlacwwVBFdyq4qme9TQKA/edit"
   ],
   [
    "포스트펑크 (Post-Punk)",
    "사조",
-   "음악",
+   "음악(록)",
    "1978",
    "1984",
    "영국, 미국",
    "독립적인 베이스, 실험적 리듬·음색, 펑크의 어법 확장",
-   "",
+   "https://www.youtube.com/watch?v=zuuObGsB0No",
    "https://docs.google.com/document/d/1qu8EuEv1Ma7AutkgYwCn0_NuUw3dGIr9H9KQKp1JRx8/edit"
   ],
   [
@@ -829,56 +829,56 @@ window.TIMELINE_SNAPSHOT={
   [
    "하우스 (House)",
    "사조",
-   "음악",
+   "음악(전자음악)",
    "1983",
    "1990",
    "미국",
    "4-on-the-floor, 디스코 계승, 반복과 점진적 변화",
-   "",
+   "https://www.youtube.com/watch?v=4-WI_UkiUOI",
    "https://docs.google.com/document/d/1zUFGM07C79HKKpXIe2pO3YtUMdE7mkXz6xXI-d0UnrE/edit"
   ],
   [
    "테크노 (Techno)",
    "사조",
-   "음악",
+   "음악(전자음악)",
    "1985",
    "1990",
    "미국",
    "전자적 음색, 기계적 리듬, 반복과 변형",
-   "",
+   "https://www.youtube.com/watch?v=vGFw2qeUp0s",
    "https://docs.google.com/document/d/1w8zcs-o85oXB0ZtieHQaeKbohYiGdfxiNZgoS46T6Ns/edit"
   ],
   [
    "슈게이즈 (Shoegaze)",
    "사조",
-   "음악",
+   "음악(록)",
    "1988",
    "1995",
    "영국",
    "기타의 층위, 이펙트, 음향적 질감",
-   "",
+   "https://www.youtube.com/watch?v=nwfCoKNI5hs",
    "https://docs.google.com/document/d/1nZ-lLjdmds_a4fD9vLDePeEwbIetkaOze379oJzoJd8/edit"
   ],
   [
    "IDM (Intelligent Dance Music)",
    "사조",
-   "음악",
+   "음악(전자음악)",
    "1992",
    "2000",
    "영국",
    "전자음악의 리듬·음색·형식 실험",
-   "",
+   "https://www.youtube.com/watch?v=ulj5UJ5GHvE",
    "https://docs.google.com/document/d/1kkZD8686xSDTqKBupmBO0Mn87X2gHJJv3Jj0YU5xTs8/edit"
   ],
   [
    "포스트펑크 리바이벌",
    "사조",
-   "음악",
+   "음악(록)",
    "2000",
    "2010",
    "영국, 미국",
    "1970~80년대 포스트펑크 어법의 재해석",
-   "",
+   "https://www.youtube.com/watch?v=OC5zHACynR4",
    "https://docs.google.com/document/d/1N0SgHSJbiJX0hYfYOLvaq-g_4wDA_eaAv2014l6r42g/edit"
   ],
   [
