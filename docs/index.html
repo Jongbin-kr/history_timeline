@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>역사·문화사 타임라인</title>
+<meta name="description" content="한국사, 세계사, 음악, 영화·사상을 나란히 보는 세로 타임라인">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>역사·문화사 타임라인</h1><p id="status" aria-live="polite"></p></header>
+<div id="bar"><div class="in">
+<div class="tools"><div id="lanes" role="group" aria-label="보여줄 분야"></div>
+<input id="q" type="search" placeholder="검색" aria-label="제목, 지역, 요약 검색">
+<output id="n" for="q" hidden></output>
+<select id="jump" aria-label="연도로 이동"><option value="">연도 이동</option></select>
+<select id="zoom" aria-label="시간 간격"><option value=".7">촘촘하게</option><option value="1" selected>보통</option><option value="1.6">넓게</option></select></div>
+<div id="heads"></div></div></div>
+<main class="in"><div id="chart"></div></main>
+<aside id="card" hidden aria-label="항목 정보"></aside>
+<footer id="foot"></footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,61 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141416);--ink:light-dark(#17181c,#f1f0ec);--soft:light-dark(#5b5d66,#aaa9a4);--line:light-dark(#dcdde1,#34353a);
+--k0:light-dark(#d8442f,#ef6a54);--k1:light-dark(#1f5fa8,#5c9ae0);--k2:light-dark(#e2a100,#e9b232);--k3:light-dark(#12806f,#3bb5a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--k1);outline-offset:1px}
+header{padding:24px 16px 14px;max-width:1360px;margin:auto}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 8px;font-weight:700;letter-spacing:-.02em}
+header p{margin:0;color:var(--soft);font-size:14px}
+#bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--ink)}
+.in{max-width:1360px;margin:auto;padding:0 16px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}
+.tools>*{height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:0 12px}
+#q{flex:1 1 150px;font-size:16px}
+#n{border:0!important;padding:0 4px!important;line-height:44px;font-size:14px;white-space:nowrap}#n[hidden]{display:none}
+#lanes{border:0;padding:0;display:flex;gap:4px;flex:0 1 auto}
+#lanes button{height:44px;border:1px solid var(--line);background:var(--bg);color:var(--soft);border-radius:6px;padding:0 11px;font-size:15px;white-space:nowrap}
+#lanes button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 26%,var(--bg));border-color:var(--c);color:var(--ink);font-weight:500}
+#heads{display:grid;font-weight:700;font-size:15px}
+#heads>*{padding:6px 8px}
+#heads .l{border-top:5px solid var(--c)}
+#now{font-variant-numeric:tabular-nums;padding-left:0!important;padding-right:0!important;white-space:nowrap}
+#chart{position:relative}
+.lane{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--c) 6%,var(--bg));border-left:2px solid var(--bg)}
+.tick{position:absolute;left:0;right:0;border-top:1px solid var(--line);pointer-events:none}
+.tick span{position:absolute;top:-10px;left:0;background:var(--bg);padding-right:4px;font-size:13px;line-height:20px;color:var(--soft);font-variant-numeric:tabular-nums}
+.tick.big span{color:var(--ink);font-weight:700}
+.band{position:absolute;z-index:1;background:color-mix(in srgb,var(--c) 30%,var(--bg));border-radius:3px}
+.band.ev{background:color-mix(in srgb,var(--c) 14%,var(--bg));box-shadow:inset 0 0 0 1.5px var(--c)}
+.band.open{border-bottom:3px dotted var(--c)}
+.t{display:block;position:sticky;z-index:2;top:var(--top);width:100%;border:0;text-align:left;background:inherit;border-radius:3px;padding:6px 8px;font-weight:700;font-size:15px;line-height:1.3}
+.band.ev .t{background:none;font-weight:500}
+.nar .t{writing-mode:vertical-rl;padding:7px 4px;font-size:14px;line-height:1.25;overflow:hidden}.nar .t small{display:inline;margin-block:0;margin-inline-start:6px}
+.t small,.p small{display:block;font-weight:400;font-size:13px;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--ink) 74%,transparent)}
+.p{position:absolute;z-index:1;border:0;background:color-mix(in srgb,var(--c) 6%,var(--bg));text-align:left;padding:2px 6px 2px 14px;font-size:14px;line-height:1.35;border-radius:3px;font-weight:500}
+.band .p{background:var(--bg);padding:5px 8px;border-left:0}
+.dot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--c);pointer-events:none;z-index:2}
+.stem{position:absolute;z-index:2;width:1.5px;background:var(--c);pointer-events:none}
+.t:hover,.p:hover{text-decoration:underline;text-underline-offset:3px}
+.dim .band:not(.on){background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+.dim .t:not(.on),.dim .p:not(.on){color:color-mix(in srgb,var(--ink) 42%,var(--bg))}
+.dim .t:not(.on) small,.dim .p:not(.on) small{color:inherit}
+.p.sel,.t.sel{background:var(--ink)!important;color:var(--bg)!important}
+.sel small{color:inherit!important}
+#card{position:fixed;z-index:30;right:max(16px,calc(50vw - 664px));bottom:16px;width:min(400px,calc(100vw - 32px));max-height:min(560px,56vh);overflow:auto;background:var(--bg);border:2px solid var(--ink);border-radius:8px;padding:16px}
+#card[hidden]{display:none}
+#card h2{font-size:21px;line-height:1.25;margin:0 44px 4px 0}
+#card h3{font-size:14px;margin:14px 0 4px}
+#card p{margin:6px 0;font-size:15px}
+#card .m{color:var(--soft);font-size:14px}
+#card blockquote{margin:6px 0;padding:8px 12px;background:color-mix(in srgb,var(--c) 18%,var(--bg));border-radius:4px;font-size:15px}
+#x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;font-size:24px}
+.go{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 0;font-size:15px;border-top:1px solid var(--line);align-items:baseline}
+.go i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.go b{font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+#card a{color:inherit;font-weight:700;text-underline-offset:3px}
+footer{max-width:1360px;margin:auto;padding:20px 16px 90px;color:var(--soft);font-size:14px}
+@media(max-width:640px){.nar .t{padding:6px 2px}#heads{font-size:14px}.tools{gap:6px}#lanes{width:100%}#lanes button{flex:1;padding:0 4px;font-size:14px}#q{flex:1 1 90px}.t{font-size:14px;padding:5px 6px}.p{font-size:13px;padding-left:12px}#card{max-height:46vh}}
+@media(prefers-reduced-motion:no-preference){.band{transition:background .15s}}
