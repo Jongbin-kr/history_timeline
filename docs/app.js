@@ -62,7 +62,10 @@ function scale(){
 }
 function maxLanes(w){return w<560?2:w<800?4:w<1060?6:9}
 const has=i=>ALL.some(o=>o.lane===i);
-function shown(){const m=maxLanes(chart.clientWidth);let l=on.filter(has);if(!l.length)l=LANES.map((_,i)=>i).filter(has);return l.slice(-m).sort((a,b)=>a-b)}
+// 칼럼 순서. 저장된 값이 LANES와 맞지 않으면 처음 순서를 쓴다
+const BASE=LANES.map((_,i)=>i);let ORD=store.get('order',null);
+if(!Array.isArray(ORD)||ORD.length!==BASE.length||!BASE.every(i=>ORD.includes(i)))ORD=[...BASE];
+function shown(){const m=maxLanes(chart.clientWidth);let l=on.filter(has);if(!l.length)l=LANES.map((_,i)=>i).filter(has);return l.slice(-m).sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b))}
 const OF=new WeakMap(); // 화면 요소 → 항목
 function put(o,el){OF.set(el,o);el.onclick=()=>pick(o);el.onfocus=()=>{if(el.matches(':focus-visible')){const b=el.getBoundingClientRect();peek(o,{clientX:b.right,clientY:b.top},0)}};el.onblur=()=>unpeek();(nodes.get(o)||nodes.set(o,[]).get(o)).push(el);return el}
 
@@ -85,7 +88,7 @@ function draw(){
   const vis=shown(),total=chart.clientWidth,rail=total<560?42:56;
   const sum=vis.reduce((a,i)=>a+wt(i),0),cw=vis.map(i=>(total-rail)*wt(i)/sum);LW=Object.fromEntries(vis.map((i,n)=>[i,cw[n]]));
   $('heads').style.gridTemplateColumns=rail+'px '+cw.map(v=>v+'px').join(' ');
-  $('heads').replaceChildren(Object.assign(mk('div'),{id:'now'}),...vis.map((i,n)=>{const e=mk('div','l',LEMO[i]+' '+LANES[i]);e.style.setProperty('--c',col(i));
+  $('heads').replaceChildren(Object.assign(mk('div'),{id:'now'}),...vis.map((i,n)=>{const e=mk('div','l',LEMO[i]+' '+LANES[i]);e.style.setProperty('--c',col(i));e.dataset.i=i;e.tabIndex=0;e.title='끌어서 칼럼 옮기기 · 두 번 누르면 처음 순서로';e.setAttribute('role','group');e.setAttribute('aria-label',LANES[i]+' 칼럼, 왼쪽·오른쪽 화살표 키로 옮기기');
     if(n<vis.length-1){const g=mk('span','grip');g.dataset.a=i;g.dataset.b=vis[n+1];g.tabIndex=0;g.title='끌어서 너비 조절 · 두 번 누르면 처음 너비로';g.setAttribute('role','separator');g.setAttribute('aria-orientation','vertical');g.setAttribute('aria-label',LANES[i]+' 칼럼 너비');e.append(g)}return e}));
   const btn=(id,emoji,name,ids,c)=>{const b=mk('button',c,name),any=ids.some(has);b.prepend(mk('span','e',emoji+' '));b.id=id;b.style.setProperty('--c',col(ids[0]));b.setAttribute('aria-pressed',ids.some(i=>vis.includes(i)));
     if(!any){b.disabled=true;b.title='아직 항목이 없어요. 시트에 추가하면 나타납니다.'}b.onclick=()=>toggle(ids,id);return b};
@@ -204,7 +207,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){unpeek();close()}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&sel&&!$('card').hidden&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&!/INPUT|SELECT|IFRAME/.test(document.activeElement?.tagName))$('card').querySelectorAll('.nav button')[e.key==='ArrowLeft'?0:1]?.click()});
 // 제목뿐 아니라 색칠된 블록 어디에 올려도 미리보기를 띄운다
 let over=null;
-chart.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||drag)return;const o=OF.get(e.target.closest('.p,.t,.band'))||null;if(o===over)return;over=o;o?peek(o,e):unpeek()});
+chart.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||drag||mv?.on)return;const o=OF.get(e.target.closest('.p,.t,.band'))||null;if(o===over)return;over=o;o?peek(o,e):unpeek()});
 chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&over)place(e.clientX,e.clientY)});
 chart.addEventListener('pointerleave',()=>{if(over){over=null;unpeek()}});
 // 칼럼 너비: 제목 줄의 경계를 끌면 양옆 두 칼럼이 너비를 주고받는다
@@ -216,6 +219,29 @@ const drop=()=>{if(!drag)return;if(drag.to!=null){resize(drag.a,drag.b,drag.to);
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 $('heads').addEventListener('dblclick',e=>{if(e.target.closest('.grip')){UW={};store.set('w',UW);draw()}});
 $('heads').addEventListener('keydown',e=>{const g=e.target.closest('.grip');if(!g||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();e.stopPropagation();const a=+g.dataset.a,b=+g.dataset.b;resize(a,b,LW[a]+(e.key==='ArrowLeft'?-20:20));store.set('w',UW);$('heads').querySelector(`.grip[data-a="${a}"]`)?.focus()});
+// 칼럼 순서: 제목을 끌면 놓일 자리에 세로선이 보이고, 놓으면 그 자리로 옮긴다
+let mv=null;
+const ghost=mk('div'),slotEl=mk('div');ghost.id='ghost';slotEl.id='slot';ghost.hidden=slotEl.hidden=true;document.body.append(ghost,slotEl);
+// slot은 지금 보이는 칼럼 사이의 자리 번호. 제자리면 false. 숨긴 칼럼은 원래 이웃 옆에 남는다
+const move=(i,slot)=>{const vis=shown(),k=vis.indexOf(i);if(k<0||slot<0||slot>vis.length||slot===k||slot===k+1)return false;
+  const rest=ORD.filter(v=>v!==i),at=slot>k?rest.indexOf(vis[slot-1])+1:rest.indexOf(vis[slot]);rest.splice(at,0,i);ORD=rest;store.set('order',ORD);draw();return true};
+const endMove=()=>{if(!mv)return;mv=null;ghost.hidden=slotEl.hidden=true;document.body.classList.remove('move');document.querySelectorAll('.moving').forEach(e=>e.classList.remove('moving'))};
+$('heads').addEventListener('pointerdown',e=>{const l=e.target.closest('.l');if(!l||e.target.closest('.grip')||e.button||!e.isPrimary)return;mv={i:+l.dataset.i,id:e.pointerId,x:e.clientX,on:false,slot:-1}});
+addEventListener('pointermove',e=>{if(!mv||e.pointerId!==mv.id)return;
+  if(!mv.on){if(Math.abs(e.clientX-mv.x)<6)return;mv.on=true;unpeek();try{$('heads').setPointerCapture(mv.id)}catch{}
+    document.body.classList.add('move');ghost.textContent=LEMO[mv.i]+' '+LANES[mv.i];ghost.style.setProperty('--c',col(mv.i));ghost.hidden=false;
+    const n=shown().indexOf(mv.i);$('heads').querySelectorAll('.l')[n]?.classList.add('moving');chart.querySelectorAll('.lane')[n]?.classList.add('moving')}
+  const r=[...$('heads').querySelectorAll('.l')].map(l=>l.getBoundingClientRect()),k=shown().indexOf(mv.i);
+  mv.slot=r.filter(b=>b.left+b.width/2<e.clientX).length;
+  slotEl.hidden=mv.slot===k||mv.slot===k+1;
+  slotEl.style.left=(mv.slot<r.length?r[mv.slot].left:r[r.length-1].right)-2+'px';slotEl.style.top=r[0].top+'px';
+  ghost.style.left=Math.max(4,Math.min(innerWidth-ghost.offsetWidth-4,e.clientX-ghost.offsetWidth/2))+'px';ghost.style.top=r[0].top+4+'px'});
+addEventListener('pointerup',e=>{if(!mv||e.pointerId!==mv.id)return;const {i,on,slot}=mv;endMove();if(on)move(i,slot)});
+addEventListener('pointercancel',endMove);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&mv){e.stopImmediatePropagation();endMove()}},true);
+$('heads').addEventListener('dblclick',e=>{if(e.target.closest('.l')&&!e.target.closest('.grip')){ORD=[...BASE];store.set('order',ORD);draw()}});
+$('heads').addEventListener('keydown',e=>{if(!e.target.matches('.l')||!/^Arrow(Left|Right)$/.test(e.key)||e.metaKey||e.altKey||e.ctrlKey)return;e.preventDefault();e.stopPropagation();
+  const i=+e.target.dataset.i,k=shown().indexOf(i);if(move(i,e.key==='ArrowLeft'?k-1:k+2))$('heads').querySelector(`.l[data-i="${i}"]`)?.focus()});
 // 마우스가 가리키는 해를 가로줄로 보여준다
 const line=mk('div');line.id='line';line.append(mk('span'));
 const yearAt=y=>{let a=Y.a,b=Y.b;while(b-a>.05){const m=(a+b)/2;Y(m)<y?a=m:b=m}return Math.floor(a+.05)};

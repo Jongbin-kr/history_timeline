@@ -100,3 +100,11 @@ footer{max-width:1360px;margin:auto;padding:20px 16px 90px;color:var(--soft);fon
 .grip::after{content:"";position:absolute;left:8px;top:11px;bottom:6px;width:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 30%,var(--bg))}
 .grip:hover::after,.grip:focus-visible::after,.drag .grip::after{background:var(--ink)}
 .drag,.drag *{cursor:col-resize!important;user-select:none;-webkit-user-select:none}
+
+#heads .l{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#heads .l:hover{background:color-mix(in srgb,var(--c) 14%,var(--bg))}
+.move,.move *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.moving{opacity:.4}
+#ghost{position:fixed;z-index:50;padding:5px 12px;background:var(--bg);border:2px solid var(--c);border-radius:6px;font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none}
+#slot{position:fixed;z-index:45;bottom:0;width:4px;background:var(--ink);pointer-events:none}
+#ghost[hidden],#slot[hidden]{display:none}
