@@ -28,14 +28,12 @@ header p{margin:0;color:var(--soft);font-size:14px}
 .tick span{position:absolute;top:-10px;left:0;background:var(--bg);padding-right:4px;font-size:13px;line-height:20px;color:var(--soft);font-variant-numeric:tabular-nums}
 .tick.big span{color:var(--ink);font-weight:700}
 .band{position:absolute;z-index:1;background:color-mix(in srgb,var(--c) 30%,var(--bg));border-radius:3px}
-.band.ev{background:color-mix(in srgb,var(--c) 14%,var(--bg));box-shadow:inset 0 0 0 1.5px var(--c)}
 .band.open{border-bottom:3px dotted var(--c)}
 .t{display:block;position:sticky;z-index:2;top:var(--top);width:100%;border:0;text-align:left;background:inherit;border-radius:3px;padding:6px 8px;font-weight:700;font-size:15px;line-height:1.3}
-.band.ev .t{background:none;font-weight:500}
 .nar .t{writing-mode:vertical-rl;padding:7px 4px;font-size:14px;line-height:1.25;overflow:hidden}.nar .t small{display:inline;margin-block:0;margin-inline-start:6px}
 .t small,.p small{display:block;font-weight:400;font-size:13px;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--ink) 74%,transparent)}
 .p{position:absolute;z-index:1;border:0;background:color-mix(in srgb,var(--c) 6%,var(--bg));text-align:left;padding:2px 6px 2px 14px;font-size:14px;line-height:1.35;border-radius:3px;font-weight:500}
-.band .p{background:var(--bg);padding:5px 8px;border-left:0}
+.band .p{background:none;padding-right:0}
 .dot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--c);pointer-events:none;z-index:2}
 .stem{position:absolute;z-index:2;width:1.5px;background:var(--c);pointer-events:none}
 .t:hover,.p:hover{text-decoration:underline;text-underline-offset:3px}
@@ -108,3 +106,5 @@ footer{max-width:1360px;margin:auto;padding:20px 16px 90px;color:var(--soft);fon
 #ghost{position:fixed;z-index:50;padding:5px 12px;background:var(--bg);border:2px solid var(--c);border-radius:6px;font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none}
 #slot{position:fixed;z-index:45;bottom:0;width:4px;background:var(--ink);pointer-events:none}
 #ghost[hidden],#slot[hidden]{display:none}
+.dur{position:absolute;z-index:2;width:5px;border-radius:3px;background:color-mix(in srgb,var(--c) 45%,var(--bg));pointer-events:none}
+.band .dot,.band .stem,.band .dur{z-index:1}

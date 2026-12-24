@@ -22,6 +22,10 @@ const media=o=>MKEY[norm(o.key)]||MKEY[o.name]||{};
 const rule=o=>(o.sub&&EM.detail.find(r=>r[2].test(o.sub)))||EM.detail.find(r=>r[3].test(o.name))||EM.kind.find(r=>r[2].test(o.type))||(o.era?EM.era:EM.event);
 const PICK=Object.entries(EM.pick);
 const emo=o=>(PICK.find(([k])=>o.name.includes(k))||rule(o))[+PICK.some(([k])=>o.name.includes(k))];
+// 이모지는 시대·사조에만 붙인다. 개별 사건과 작품은 이름만 쓴다
+const lab=o=>(o.era?emo(o)+' ':'')+brief(o.name);
+// 클래식 작품의 작곡가. 제목에 이미 있으면 되풀이하지 않는다
+const by=o=>o.by&&!o.name.includes(o.by)?' · '+o.by:'';
 const urls=o=>String(o.url||'').split(/\s+/).filter(u=>/^https:\/\//.test(u));
 const ytId=u=>{try{const x=new URL(u),h=x.hostname.replace(/^(www|m|music)\./,'');const id=h==='youtu.be'?x.pathname.slice(1).split('/')[0]:h==='youtube.com'?(x.searchParams.get('v')||(x.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)||[])[1]):'';return /^[\w-]{11}$/.test(id||'')?id:null}catch{return null}};
 const video=o=>urls(o).map(ytId).find(Boolean);
@@ -48,7 +52,7 @@ function parse(raw){
   // 시대·사조의 분야는 "음악(락)"처럼 괄호 안에 장르를 적는다. "음악"만 적혀 있으면 이름으로 짐작한다.
   const field=v=>{const m=String(v).match(/^(.*?)\s*[(（]\s*(.*?)\s*[)）]?\s*$/);return m?[m[1].trim(),m[2]]:[String(v).trim(),'']};
   const eras=rows(raw.eras).filter(r=>r['이름']&&num(r['시작연도'])!=null).map(r=>({era:true,key:r['이름'],name:clean(r['이름']),kind:[r['구분'],r['분야']].filter(Boolean).join(' · '),type:field(r['분야'])[0],sub:field(r['분야'])[1],s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(...field(r['분야']),clean(r['이름']),r['지역'],raws.filter(i=>i['유형']==='음악'&&split(i['시대·사조']).includes(r['이름'])).map(i=>genre(i['세부유형'],i['제목'])).filter(v=>v!=null)),region:r['지역'],sum:r['핵심 특징'],note:r['상세노트'],url:r['URL'],eras:[]}));
-  const items=raws.filter(r=>r['제목']&&num(r['시작연도'])!=null).map(r=>({key:r['제목'],name:clean(r['제목']),type:r['유형'],sub:r['세부유형'],kind:[r['유형'],r['세부유형']].filter(Boolean).join(' · '),s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(r['유형'],r['세부유형'],clean(r['제목']),r['지역'],split(r['시대·사조']).map(k=>eras.find(e=>e.key===k)?.lane).filter(v=>v!=null)),region:r['지역'],sum:r['요약'],rel:r['관련 항목'],note:r['상세노트'],url:r['URL'],eras:split(r['시대·사조'])}));
+  const items=raws.filter(r=>r['제목']&&num(r['시작연도'])!=null).map(r=>({key:r['제목'],name:clean(r['제목']),type:r['유형'],sub:r['세부유형'],kind:[r['유형'],r['세부유형']].filter(Boolean).join(' · '),s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(r['유형'],r['세부유형'],clean(r['제목']),r['지역'],split(r['시대·사조']).map(k=>eras.find(e=>e.key===k)?.lane).filter(v=>v!=null)),region:r['지역'],sum:r['요약'],by:(String(r['요약']).match(/^\s*작곡가\s*:\s*([^·]+)/)||[])[1]?.trim(),rel:r['관련 항목'],note:r['상세노트'],url:r['URL'],eras:split(r['시대·사조'])}));
   HIDE=eras.filter(e=>/개관/.test(e.name));
   ALL=[...eras.filter(e=>!HIDE.includes(e)),...items];
   if(!ALL.length)throw Error('empty');
@@ -70,15 +74,20 @@ const OF=new WeakMap(); // 화면 요소 → 항목
 function put(o,el){OF.set(el,o);el.onclick=()=>pick(o);el.onfocus=()=>{if(el.matches(':focus-visible')){const b=el.getBoundingClientRect();peek(o,{clientX:b.right,clientY:b.top},0)}};el.onblur=()=>unpeek();(nodes.get(o)||nodes.set(o,[]).get(o)).push(el);return el}
 
 function dodge(list,box,x,w,floor,inside){
-  let prev=floor;
+  let prev=floor;const ps=[];
   list.sort((a,b)=>a.s-b.s).forEach(o=>{
-    const y=Y(o.s)-(inside?box.y0:0),p=put(o,mk('button','p',emo(o)+' '+brief(o.name)));
-    p.prepend(mk('small','',span(o)));
+    const y=Math.max(Y(o.s)-(inside?box.y0:0),inside?floor+10:0),p=put(o,mk('button','p',lab(o)));
+    p.prepend(mk('small','',span(o)+by(o)));
     p.style.cssText=`left:${x}px;width:${w}px`;box.el.append(p);
-    const top=Math.max(y-10,prev);p.style.top=top+'px';
-    if(!inside){const d=mk('i','dot');d.style.cssText=`left:${x}px;top:${y-4}px`;box.el.append(d);
-      if(top>y-6){const s=mk('i','stem');s.style.cssText=`left:${x+4}px;top:${y}px;height:${top-y+18}px`;box.el.append(s)}}
+    const top=Math.max(y-10,prev);p.style.top=top+'px';ps.push([p,top]);
+    // 여러 해 이어진 사건은 점 아래로 기간만큼 선을 긋는다
+    if(o.e>o.s){const u=mk('i','dur');u.style.cssText=`left:${x+2}px;top:${y}px;height:${Math.max(6,Y(o.e)-Y(o.s))}px`;box.el.append(u)}
+    const d=mk('i','dot');d.style.cssText=`left:${x}px;top:${y-4}px`;box.el.append(d);
+    if(top>y-6){const s=mk('i','stem');s.style.cssText=`left:${x+4}px;top:${y}px;height:${top-y+18}px`;box.el.append(s)}
     prev=top+p.offsetHeight+4});
+  // 시대 블록 아래로 넘치면 빈 자리만큼 글자를 위로 당긴다
+  const up=inside&&ps.length?Math.min(prev-box.h,ps[0][1]-floor):0;
+  if(up>0){ps.forEach(([p,t])=>p.style.top=t-up+'px');prev-=up}
   return prev;
 }
 let UW=store.get('w',{})||{},LW={}; // 사용자가 바꾼 비율, 지금 그려진 너비(px)
@@ -100,7 +109,7 @@ function draw(){
     if(Y(v)-last>30){const t=mk('div','tick'+(v%100===0?' big':''));t.style.top=Y(v)+'px';t.append(mk('span','',ylab(v)));chart.append(t);last=Y(v)}v+=st}
   vis.forEach((li,n)=>{
     const L=lanesEl[n],mine=ALL.filter(o=>o.lane===li),cwid=cw[n]-2;
-    const isBand=o=>o.era||(o.e!=null&&o.e-o.s>=1);
+    const isBand=o=>o.era;
     const bands=mine.filter(isBand).sort((a,b)=>a.s-b.s||(b.e??b.s)-(a.e??a.s));
     const nest=cwid>=330||!mine.some(o=>!isBand(o)&&!bands.some(b=>b.era&&o.eras.includes(b.key)));
     const inBand=o=>nest&&bands.find(b=>b.era&&o.eras.includes(b.key));
@@ -109,11 +118,11 @@ function draw(){
     let cl=[],end=-Infinity;const flush=()=>{if(!cl.length)return;const cols=[];
       cl.forEach(r=>{let c=cols.findIndex(e=>e<=r.y0+.5);if(c<0){c=cols.length}cols[c]=r.y1;r.c=c});
       cl.forEach(r=>{let sp=1;while(r.c+sp<cols.length&&!cl.some(k=>k!==r&&k.c===r.c+sp&&k.y0<r.y1&&k.y1>r.y0))sp++;band(r,cols.length,sp)});cl=[]};
-    const band=(r,k,sp)=>{const o=r.o,b=mk('div','band'+(o.era?'':' ev')+(o.era&&o.e==null?' open':''));
+    const band=(r,k,sp)=>{const o=r.o,b=mk('div','band'+(o.e==null?' open':''));
       const w=bw/k;b.style.cssText=`left:${r.c*w+2}px;width:${w*sp-4}px;top:${r.y0}px;height:${r.y1-r.y0-2}px`;OF.set(b,o);b.onclick=e=>{if(e.target===b)pick(o)};L.append(b);const thin=w*sp<70,slim=thin&&w*sp>=54&&brief(o.name).split(' ').every(v=>v.length<=3),nar=thin&&!slim;if(thin)b.classList.add(slim?'slim':'nar')
-      const t=put(o,mk('button','t',emo(o)+' '+brief(o.name)));t.append(mk('small','',span(o)));b.append(t);if(nar)t.style.maxHeight=r.y1-r.y0-2+'px';
+      const t=put(o,mk('button','t',lab(o)));t.append(mk('small','',span(o)));b.append(t);if(nar)t.style.maxHeight=r.y1-r.y0-2+'px';
       const ch=pts.filter(p=>inBand(p)===o);let need=t.offsetHeight;
-      if(ch.length)need=dodge(ch,{el:b,y0:r.y0},6,w*sp-16,need+2,true)+4;
+      if(ch.length)need=dodge(ch,{el:b,y0:r.y0,h:r.y1-r.y0-2},5,w*sp-10,need,true)-2;
       if(need>r.y1-r.y0)b.style.height=need+'px';bottom=Math.max(bottom,r.y0+need)};
     bands.forEach(o=>{const y0=Y(o.s),y1=Math.max(Y(o.e??o.s+3),y0+42);if(y0>=end-.5)flush();cl.push({o,y0,y1});end=Math.max(cl.length>1?end:-Infinity,y1)});flush();
     if(free.length)bottom=Math.max(bottom,dodge(free,{el:L},bw+6,cwid-bw-10,0,false));
@@ -144,21 +153,21 @@ function photo(box,o,cls){pic(o).then(p=>{if(!p)return box.remove();const im=new
 function showTip(o){
   if(sel===o&&!$('card').hidden){peeked=null;tip.hidden=true;mark();return}
   peeked=o;tip.style.setProperty('--c',col(o.lane));
-  const ph=mk('div','ph',emo(o)),tx=mk('div','tx'),k=o.era?kids(o).length:0;
-  tx.append(mk('small','',[span(o),o.region].filter(Boolean).join(' · ')),mk('strong','',emo(o)+' '+brief(o.name)));
+  const ph=mk('div','ph',o.era?emo(o):''),tx=mk('div','tx'),k=o.era?kids(o).length:0;
+  tx.append(mk('small','',[span(o),o.region].filter(Boolean).join(' · ')),mk('strong','',lab(o)));
   if(o.sum)tx.append(mk('p','',o.sum));
   if(k)tx.append(mk('em','',`담긴 항목 ${k}개`));
   tip.replaceChildren(ph,tx);tip.hidden=false;place(px,py);photo(ph,o);mark();
 }
-function row(o){const b=mk('button','go');b.style.setProperty('--c',col(o.lane));b.append(mk('i'),mk('b','',span(o)),mk('span','',emo(o)+' '+brief(o.name)));b.onclick=()=>go(o);return b}
+function row(o){const b=mk('button','go');b.style.setProperty('--c',col(o.lane));b.append(mk('i'),mk('b','',span(o)),mk('span','',lab(o)+by(o)));b.onclick=()=>go(o);return b}
 function link(u,t){const a=mk('a','',t);a.href=u;a.target='_blank';a.rel='noopener';return a}
 function pick(o){
   clearTimeout(ptimer);peeked=null;tip.hidden=true;
   if(sel===o&&!$('card').hidden){close();return}
   sel=o;const c=$('card');c.style.setProperty('--c',col(o.lane));c.replaceChildren();
   const x=mk('button','','×');x.id='x';x.setAttribute('aria-label','닫기');x.onclick=close;
-  const ph=mk('div','ph big',emo(o));photo(ph,o);
-  c.append(x,ph,mk('h2','',emo(o)+' '+o.name),mk('p','m',[span(o),o.kind,o.region].filter(Boolean).join(' · ')));
+  const ph=mk('div','ph big',o.era?emo(o):'');photo(ph,o);
+  c.append(x,ph,mk('h2','',(o.era?emo(o)+' ':'')+o.name),mk('p','m',[span(o),o.kind,o.region].filter(Boolean).join(' · ')));
   if(o.sum)c.append(mk('p','',o.sum));
   const vid=video(o);
   if(vid){ph.classList.add('vid');ph.tabIndex=0;ph.setAttribute('role','button');ph.setAttribute('aria-label','영상 재생');
@@ -168,7 +177,7 @@ function pick(o){
   urls(o).forEach(u=>{let h;try{h=new URL(u).hostname.replace('www.','')}catch{return}L.append(link(u,(ytId(u)?'▶️ ':'🔗 ')+h))});
   if(L.childNodes.length)c.append(L);
   const nav=mk('div','nav'),same=ALL.filter(a=>G[a.lane]===G[o.lane]).sort((a,b)=>a.s-b.s||(b.e??b.s)-(a.e??a.s)),ix=same.indexOf(o);
-  [[-1,'← ','이전'],[1,'→ ','다음']].forEach(([d,a,t])=>{const n=same[ix+d],b=mk('button','',n?(d<0?a:'')+emo(n)+' '+brief(n.name)+(d>0?' →':''):'');b.disabled=!n;if(!n)b.style.visibility='hidden';else{b.setAttribute('aria-label',t+': '+n.name);b.onclick=()=>go(n)}nav.append(b)});
+  [[-1,'← ','이전'],[1,'→ ','다음']].forEach(([d,a,t])=>{const n=same[ix+d],b=mk('button','',n?(d<0?a:'')+lab(n)+(d>0?' →':''):'');b.disabled=!n;if(!n)b.style.visibility='hidden';else{b.setAttribute('aria-label',t+': '+n.name);b.onclick=()=>go(n)}nav.append(b)});
   c.append(nav);
   const sect=(t,l)=>{if(l.length)c.append(mk('h3','',t),...l.map(row))};
   sect('속한 시대·사조',ALL.filter(e=>e.era&&o.eras.includes(e.key)));
@@ -192,7 +201,7 @@ function boot(raw){parse(raw);
   draw();
   const ys=[...new Set([Y.a,1600,1700,1800,1850,1900,1920,1940,1960,1970,1980,1990,2000,2010])];
   $('jump').replaceChildren(new Option('연도 이동',''),...ys.filter(v=>v>=Y.a&&v<Y.b||v===Y.a).map(v=>new Option(ylab(v)+'년',v)));
-  const used=new Map(ALL.map(o=>[rule(o)[0],rule(o)[1]])),order=[...EM.detail,...EM.kind,EM.event,EM.era].map(r=>r[0]);
+  const used=new Map(ALL.filter(o=>o.era).map(o=>[rule(o)[0],rule(o)[1]])),order=[...EM.detail,...EM.kind,EM.event,EM.era].map(r=>r[0]);
   $('legend').replaceChildren(...order.filter(e=>used.has(e)).map(e=>mk('span','',e+' '+used.get(e))));
   $('foot').textContent='1900년 이후는 항목이 많아 시간 간격을 더 넓게 그렸습니다.'+(HIDE.length?' '+HIDE.map(h=>'“'+h.name+'”').join(', ')+'은 한 세기를 모두 덮어서 칸으로 그리지 않았습니다.':'');
   if(sel){const k=sel.key,e=sel.era;sel=null;PIC.clear();const o=ALL.find(a=>a.key===k&&!!a.era===!!e);o?pick(o):close()}}
