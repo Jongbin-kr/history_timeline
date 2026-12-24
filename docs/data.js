@@ -9,7 +9,6 @@ window.TIMELINE_SNAPSHOT={
    "지역",
    "시대·사조",
    "요약",
-   "내 생각",
    "관련 항목",
    "URL",
    "상세노트",
@@ -24,7 +23,6 @@ window.TIMELINE_SNAPSHOT={
    "독일·오스트리아",
    "바로크 음악",
    "BWV 1048 · 현악기 3+3+3과 통주저음",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1un6mq1-kGVHlhq24fQHCZuaYNdmP9rmZO0r7tqUwN20/edit",
@@ -42,7 +40,6 @@ window.TIMELINE_SNAPSHOT={
    "",
    "",
    "",
-   "",
    "2026-12-22"
   ],
   [
@@ -54,7 +51,6 @@ window.TIMELINE_SNAPSHOT={
    "독일·오스트리아",
    "고전주의 음악",
    "K. 550 · G단조 · 고전주의 교향곡",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1cEFJ9PsoRRt5lfbxxbfbHvnt8esG_Q2IKCPIRfXngJE/edit",
@@ -72,7 +68,6 @@ window.TIMELINE_SNAPSHOT={
    "",
    "",
    "",
-   "",
    "2026-12-22"
   ],
   [
@@ -84,7 +79,6 @@ window.TIMELINE_SNAPSHOT={
    "유럽, 러시아",
    "",
    "러시아와 오스만 제국·영국·프랑스 등이 충돌한 전쟁.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1rjyMgUhYbfl6nLLii38sf_0Uk4wIW-SoAg5rG5pCIv0/edit",
@@ -101,7 +95,6 @@ window.TIMELINE_SNAPSHOT={
    "노예제와 연방의 존속 등을 둘러싸고 미국 북부와 남부가 벌인 전쟁.",
    "",
    "",
-   "",
    "https://docs.google.com/document/d/1JCe2PcWCIX2Q0HlmdTjCky5X-PQ1JqCKDyBAGUZ3VvA/edit",
    "2026-12-22"
   ],
@@ -114,7 +107,6 @@ window.TIMELINE_SNAPSHOT={
    "한국",
    "제국주의",
    "1895년 일본 측 세력이 명성황후를 시해한 사건.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1dXfHLepjGMaNqUiGtOXgzD0x37-IPcoVu8klrBJSNzI/edit",
@@ -132,7 +124,6 @@ window.TIMELINE_SNAPSHOT={
    "",
    "",
    "",
-   "",
    "2026-12-22"
   ],
   [
@@ -144,7 +135,6 @@ window.TIMELINE_SNAPSHOT={
    "러시아",
    "20세기 세계사 개관",
    "1905년 러시아에서 평화적 시위대가 군대의 발포로 희생된 사건.",
-   "",
    "",
    "",
    "",
@@ -162,7 +152,6 @@ window.TIMELINE_SNAPSHOT={
    "",
    "",
    "",
-   "",
    "2026-12-22"
   ],
   [
@@ -174,7 +163,6 @@ window.TIMELINE_SNAPSHOT={
    "중국",
    "20세기 세계사 개관",
    "신해혁명 이후 중국의 정치 변동과 중국공산당의 대장정을 다룬 기록.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1R1jkL-h0Cy4itUdVaurlFuCxW6b7l5uTrCbmOdzGqGU/edit",
@@ -191,7 +179,6 @@ window.TIMELINE_SNAPSHOT={
    "유럽에서 시작해 여러 국가가 참전한 세계적 전쟁.",
    "",
    "",
-   "",
    "https://docs.google.com/document/d/1IuvNSafiJ7DdIhFJRDT7GfwNCL4PCA8hF763EHB7Gac/edit",
    "2026-12-22"
   ],
@@ -204,7 +191,6 @@ window.TIMELINE_SNAPSHOT={
    "러시아",
    "20세기 세계사 개관",
    "러시아에서 제정이 붕괴하고 볼셰비키가 권력을 장악한 혁명.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1yzXRZPCY28IgRyoAz1yT7egM3Yl8BCD9h_E7nOEiIrg/edit",
@@ -222,7 +208,6 @@ window.TIMELINE_SNAPSHOT={
    "",
    "",
    "",
-   "",
    "2026-12-22"
   ],
   [
@@ -234,7 +219,6 @@ window.TIMELINE_SNAPSHOT={
    "세계",
    "20세기 세계사 개관",
    "1929년 주가 폭락 이후 세계 경제의 심각한 침체가 이어진 사건.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1oGYq2y5diraNXvKNSzO9W7jZgoM7bjH1fdKdMNp54Wk/edit",
@@ -252,7 +236,6 @@ window.TIMELINE_SNAPSHOT={
    "",
    "",
    "",
-   "",
    "2026-12-22"
   ],
   [
@@ -264,7 +247,6 @@ window.TIMELINE_SNAPSHOT={
    "중국",
    "20세기 세계사 개관",
    "서안사건 이후 국공합작, 중일전쟁 및 중화인민공화국 수립을 다룬 기록.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1EI8tZH1h3vOyb4oPBfn3gqiycjaTuDU7zadKThetDq8/edit",
@@ -279,7 +261,6 @@ window.TIMELINE_SNAPSHOT={
    "세계",
    "20세기 세계사 개관",
    "추축국과 연합국 간에 벌어진 세계적 전쟁.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1FSw4sak7yuV6nvPnnCs48v_oui_a5ZrS07GIc-T9nsA/edit",
@@ -297,7 +278,6 @@ window.TIMELINE_SNAPSHOT={
    "",
    "",
    "",
-   "",
    "2026-12-22"
   ],
   [
@@ -309,7 +289,6 @@ window.TIMELINE_SNAPSHOT={
    "한국",
    "20세기 세계사 개관",
    "1950년 시작된 남북한의 전쟁으로 국제연합군과 중국군 등이 참전했다.",
-   "",
    "",
    "",
    "",
@@ -326,7 +305,6 @@ window.TIMELINE_SNAPSHOT={
    "베트남의 분단 및 통일을 둘러싸고 벌어진 전쟁으로 미국이 개입했다.",
    "",
    "",
-   "",
    "https://docs.google.com/document/d/19BUlJrVDJWfqAR7LulqLib8Y-_OXfNpusG9dIvDWfq8/edit",
    "2026-12-22"
   ],
@@ -341,7 +319,6 @@ window.TIMELINE_SNAPSHOT={
    "부정선거에 대한 시민과 학생들의 항쟁으로 이승만 정권이 붕괴했다.",
    "",
    "",
-   "",
    "https://docs.google.com/document/d/1HMIYeFsX1z1oLVUbwl_MdiHmTJ8tNJE2DSoOM579fns/edit",
    "2026-12-22"
   ],
@@ -354,7 +331,6 @@ window.TIMELINE_SNAPSHOT={
    "한국",
    "20세기 세계사 개관",
    "박정희 등을 중심으로 한 군부가 정권을 장악한 쿠데타.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/11XvN0cu5GjmtjJxhP1sd5dwISO2dDnRZAqXARPn1V9s/edit",
@@ -372,7 +348,6 @@ window.TIMELINE_SNAPSHOT={
    "",
    "",
    "",
-   "",
    "2026-12-22"
   ],
   [
@@ -384,7 +359,6 @@ window.TIMELINE_SNAPSHOT={
    "한국",
    "20세기 세계사 개관",
    "박정희 피살과 신군부의 군사반란으로 이어진 정치적 격변을 다룬 기록.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1-Vxg09OsAAk0djevfrK4vUt2-9wa_qAZdTXfkQjfL3I/edit",
@@ -399,7 +373,6 @@ window.TIMELINE_SNAPSHOT={
    "한국",
    "20세기 세계사 개관",
    "광주에서 시민들이 군사정권에 맞서 민주화를 요구한 운동.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1iFp7qNXzVYRU0aEtjk_EH-E39Ho58zgJaps5mf4DNRc/edit",
@@ -417,7 +390,6 @@ window.TIMELINE_SNAPSHOT={
    "",
    "",
    "",
-   "",
    "2026-12-22"
   ],
   [
@@ -429,7 +401,6 @@ window.TIMELINE_SNAPSHOT={
    "한국",
    "20세기 세계사 개관",
    "박종철 고문치사 사건, 4.13 호헌조치와 6월 민주항쟁으로 이어진 민주화 과정.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1cbnyDtfvG3EbnpOWaXMOsAIvlJzI8d3_9UzEytubfPo/edit",
@@ -447,7 +418,6 @@ window.TIMELINE_SNAPSHOT={
    "",
    "",
    "",
-   "",
    "2026-12-22"
   ],
   [
@@ -459,7 +429,6 @@ window.TIMELINE_SNAPSHOT={
    "독일·오스트리아",
    "20세기 세계사 개관",
    "동서 베를린을 가르던 장벽이 개방되며 독일 통일과 냉전 종식의 계기가 된 사건.",
-   "",
    "",
    "",
    "",
@@ -476,7 +445,6 @@ window.TIMELINE_SNAPSHOT={
    "소련이 해체되며 독립 국가들이 등장하고 냉전 질서가 종결된 사건.",
    "",
    "",
-   "",
    "https://docs.google.com/document/d/11x9uEsv21GKZlz-6t0Csgur-TyNJofUl7BHbOjeL8GA/edit",
    "2026-12-22"
   ],
@@ -489,7 +457,6 @@ window.TIMELINE_SNAPSHOT={
    "기타",
    "20세기 세계사 개관",
    "이라크의 쿠웨이트 침공 이후 국제 연합군이 개입한 전쟁.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1w4hYqBLT8g6_YYTus5SpwfTxbPoSydddjWn4bfkf8w0/edit",
@@ -506,7 +473,6 @@ window.TIMELINE_SNAPSHOT={
    "김영삼 당선과 문민정부 출범, 금융실명제 등 개혁에 관한 기록.",
    "",
    "",
-   "",
    "https://docs.google.com/document/d/1vYTQNISpahesMw8ZSZMz3NvV-srAsNLgNidLObeA7Ec/edit",
    "2026-12-22"
   ],
@@ -521,7 +487,6 @@ window.TIMELINE_SNAPSHOT={
    "외환 유동성 위기로 한국이 IMF 지원을 받고 경제 구조조정을 실시한 사건.",
    "",
    "",
-   "",
    "https://docs.google.com/document/d/1VedQwFNRtta4_pi-o8V19fTfy5yV2HAnVM0fmkIeaCk/edit",
    "2026-12-22"
   ],
@@ -534,7 +499,6 @@ window.TIMELINE_SNAPSHOT={
    "미국",
    "",
    "미국에서 발생한 테러와 그 이후 국제정세에 관한 기록.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1Rfdoh9IooDSfrj3HPuCsFdL-fikMEJ5UF3AsQEuBoz8/edit",
@@ -552,7 +516,6 @@ window.TIMELINE_SNAPSHOT={
    "",
    "",
    "",
-   "",
    "2026-12-22"
   ],
   [
@@ -564,7 +527,6 @@ window.TIMELINE_SNAPSHOT={
    "세계",
    "",
    "미국 주택담보대출 시장의 부실이 금융기관과 세계 경제로 확산된 위기.",
-   "",
    "",
    "",
    "",
@@ -581,7 +543,6 @@ window.TIMELINE_SNAPSHOT={
    "2008년 세계 금융위기가 한국 경제와 금융·부동산 시장에 미친 영향을 다룬 기록.",
    "",
    "",
-   "",
    "https://docs.google.com/document/d/1PI2e54l8R-3rbamdYh5IK07AHpMD4N1NCuRegd7xLuY/edit",
    "2026-12-22"
   ],
@@ -594,7 +555,6 @@ window.TIMELINE_SNAPSHOT={
    "일본",
    "",
    "2011년 일본 동북부에서 발생한 대지진과 쓰나미, 이후 경제적 영향을 다룬 기록.",
-   "",
    "",
    "",
    "https://docs.google.com/document/d/1eM5PeVYH7TfQb3emsqV_ZcsY_39LCMGMuVDszKG9rdE/edit",
@@ -610,7 +570,6 @@ window.TIMELINE_SNAPSHOT={
    "종료연도",
    "지역",
    "핵심 특징",
-   "내 생각",
    "URL",
    "상세노트"
   ],
@@ -623,7 +582,6 @@ window.TIMELINE_SNAPSHOT={
    "세계",
    "유럽의 해상 탐험과 원거리 교역 확대, 식민지 형성이 진행된 시대.",
    "",
-   "",
    "https://docs.google.com/document/d/1Zi9jAcZLTvDI1aw4pjJtszbfRnbnBXgcDZnAljTppYQ/edit"
   ],
   [
@@ -634,7 +592,6 @@ window.TIMELINE_SNAPSHOT={
    "1521",
    "중앙아메리카",
    "멕시코 중부에서 성장한 제국으로 스페인 정복과 전염병 등의 영향으로 몰락했다.",
-   "",
    "",
    "https://docs.google.com/document/d/1F0n0jLKKGcDDolOISDxiggHM9t7ExAUAjb2khuCzNbY/edit"
   ],
@@ -647,7 +604,6 @@ window.TIMELINE_SNAPSHOT={
    "유럽, 독일·오스트리아",
    "대위적 성부, 통주저음, 지속적 리듬과 모방이 특징인 음악 양식.",
    "",
-   "",
    "https://docs.google.com/document/d/18qHz-Z6YpeAskgtU1RFZAiqsZdo9pyrJNj6POe_IuFU/edit"
   ],
   [
@@ -658,7 +614,6 @@ window.TIMELINE_SNAPSHOT={
    "1800",
    "유럽",
    "이성, 비판적 탐구, 자유와 사회 제도의 재검토",
-   "",
    "",
    "https://docs.google.com/document/d/1PJSzOW0-m6UXg9RRD-oxKh3752p7CvLOzB3AwNuvEX8/edit"
   ],
@@ -671,7 +626,6 @@ window.TIMELINE_SNAPSHOT={
    "세계",
    "기계화와 공장제 생산이 확산되며 산업과 사회 구조가 변화한 시기.",
    "",
-   "",
    "https://docs.google.com/document/d/1-CgJHAB09uqrBlac_Xg2O-O3c98FOFo67EBfpuxqGOs/edit"
   ],
   [
@@ -682,7 +636,6 @@ window.TIMELINE_SNAPSHOT={
    "1820",
    "유럽, 독일·오스트리아",
    "주선율과 반주, 프레이징, 주제 대비와 소나타 형식",
-   "",
    "",
    "https://docs.google.com/document/d/1T6fzahfQOwatzX1w0AviHyVGJZMO4Rs0FsVq9GW7Ib4/edit"
   ],
@@ -695,7 +648,6 @@ window.TIMELINE_SNAPSHOT={
    "세계",
    "열강의 식민지 확장과 국제적 패권 경쟁이 심화된 흐름.",
    "",
-   "",
    "https://docs.google.com/document/d/1e4Cj5RS2XAc7G18Bop9AHAS5fH5fkAyhxDvbYoUNTOk/edit"
   ],
   [
@@ -706,7 +658,6 @@ window.TIMELINE_SNAPSHOT={
    "1907",
    "유럽, 러시아, 영국",
    "중앙아시아에서 영국과 러시아 제국이 영향력을 두고 경쟁한 장기적 지정학적 대립.",
-   "",
    "",
    "https://docs.google.com/document/d/1AcE2efWrTihsRj__ft2VqDxxnrMk0n5WJHbIjiTMsmU/edit"
   ],
@@ -719,7 +670,6 @@ window.TIMELINE_SNAPSHOT={
    "유럽",
    "개인의 내면, 서정성, 표현적 화성, 표제음악",
    "",
-   "",
    "https://docs.google.com/document/d/1ZbVIEmYelwX5nKN9arNV7V9qZ3s8Sq_2fdHjAyIqd-U/edit"
   ],
   [
@@ -730,7 +680,6 @@ window.TIMELINE_SNAPSHOT={
    "1914",
    "유럽, 독일·오스트리아",
    "확장된 반음계 화성, 대규모 관현악, 극적 서사",
-   "",
    "",
    "https://docs.google.com/document/d/1cVmwjXAEIRYVVYggLJnGQT4RwKyE_WKE1CWG3oxL4Ac/edit"
   ],
@@ -743,7 +692,6 @@ window.TIMELINE_SNAPSHOT={
    "세계",
    "세계대전과 제국주의, 자본주의와 사회주의의 대립을 중심으로 살펴보는 시대.",
    "",
-   "",
    "https://docs.google.com/document/d/1EGzgl6JKGFdDOI1Qz9xdCzXqFRKiDeMQbWYvz8oi2hc/edit"
   ],
   [
@@ -754,7 +702,6 @@ window.TIMELINE_SNAPSHOT={
    "1945",
    "유럽",
    "조성·리듬·음색·형식의 재검토와 여러 새로운 작법",
-   "",
    "",
    "https://docs.google.com/document/d/11PuDv95-ofSfXwNRasnCGEgAYW7YmuTjRxqmPH6Nitw/edit"
   ],
@@ -767,7 +714,6 @@ window.TIMELINE_SNAPSHOT={
    "미국",
    "복잡한 화성, 빠른 템포, 즉흥연주",
    "",
-   "",
    "https://docs.google.com/document/d/187LtT_T1kWgJ8CrC-hvxbH9dSq4XdDebu_frLb2DdDU/edit"
   ],
   [
@@ -778,7 +724,6 @@ window.TIMELINE_SNAPSHOT={
    "1960",
    "유럽, 프랑스",
    "자유, 선택, 책임, 실존의 문제",
-   "",
    "",
    "https://docs.google.com/document/d/1xArAUzSeQtlTQdnBUZegTFrbJJfmmDLp38oOG6gPRvI/edit"
   ],
@@ -791,7 +736,6 @@ window.TIMELINE_SNAPSHOT={
    "유럽",
    "전후 일상과 사회 현실, 로케이션 촬영",
    "",
-   "",
    "https://docs.google.com/document/d/1I1yG-x_Sq0FTcvbahKDvfm_Cz6FejyYlY9zNf_ZGwhg/edit"
   ],
   [
@@ -802,7 +746,6 @@ window.TIMELINE_SNAPSHOT={
    "1960",
    "미국",
    "절제된 음색·프레이징과 편곡",
-   "",
    "",
    "https://docs.google.com/document/d/1JuyUvtfIxjq5GsTqB37uGHk7Pr95GPvpPXYWTpWzqO0/edit"
   ],
@@ -815,7 +758,6 @@ window.TIMELINE_SNAPSHOT={
    "미국",
    "비밥의 발전, 블루스·가스펠·리듬의 강조",
    "",
-   "",
    "https://docs.google.com/document/d/1RmDE1MQBsb35B5AFBgP2vmB5b4hOvM9lXvXGKuvLEKM/edit"
   ],
   [
@@ -826,7 +768,6 @@ window.TIMELINE_SNAPSHOT={
    "1968",
    "프랑스",
    "작가주의, 로케이션, 편집과 서사 관습의 실험",
-   "",
    "",
    "https://docs.google.com/document/d/1MQM27IPuh_puE5RJir3A_-i2-Sn89L2z4NWPq9crObk/edit"
   ],
@@ -839,7 +780,6 @@ window.TIMELINE_SNAPSHOT={
    "세계, 미국",
    "석유파동, 금리 인상, 경기 둔화",
    "",
-   "",
    "https://docs.google.com/document/d/180DT08oe8YHFarCsLKZSvLnR85-zmJR0a2ccGtk19Mk/edit"
   ],
   [
@@ -850,7 +790,6 @@ window.TIMELINE_SNAPSHOT={
    "1979",
    "세계",
    "냉전기 미국과 소련 등의 긴장이 완화된 시기.",
-   "",
    "",
    "https://docs.google.com/document/d/1peqW3vpccpXuXuAvFpMT8zQ8zF7Zub_NnhfvQS3m2ro/edit"
   ],
@@ -863,7 +802,6 @@ window.TIMELINE_SNAPSHOT={
    "영국, 미국",
    "간결한 곡, 직접적 표현, DIY 문화",
    "",
-   "",
    "https://docs.google.com/document/d/1t7-8jX0lJS02efrEbMazVlvlacwwVBFdyq4qme9TQKA/edit"
   ],
   [
@@ -874,7 +812,6 @@ window.TIMELINE_SNAPSHOT={
    "1984",
    "영국, 미국",
    "독립적인 베이스, 실험적 리듬·음색, 펑크의 어법 확장",
-   "",
    "",
    "https://docs.google.com/document/d/1qu8EuEv1Ma7AutkgYwCn0_NuUw3dGIr9H9KQKp1JRx8/edit"
   ],
@@ -887,7 +824,6 @@ window.TIMELINE_SNAPSHOT={
    "일본, 미국",
    "플라자·루브르 합의, 블랙먼데이, 버블 형성·붕괴와 이후 경제",
    "",
-   "",
    "https://docs.google.com/document/d/1vXF7RHcOLP9h9o2aOrYbLVsf6c8tq4L_JhJgwlc3vVk/edit"
   ],
   [
@@ -898,7 +834,6 @@ window.TIMELINE_SNAPSHOT={
    "1990",
    "미국",
    "4-on-the-floor, 디스코 계승, 반복과 점진적 변화",
-   "",
    "",
    "https://docs.google.com/document/d/1zUFGM07C79HKKpXIe2pO3YtUMdE7mkXz6xXI-d0UnrE/edit"
   ],
@@ -911,7 +846,6 @@ window.TIMELINE_SNAPSHOT={
    "미국",
    "전자적 음색, 기계적 리듬, 반복과 변형",
    "",
-   "",
    "https://docs.google.com/document/d/1w8zcs-o85oXB0ZtieHQaeKbohYiGdfxiNZgoS46T6Ns/edit"
   ],
   [
@@ -922,7 +856,6 @@ window.TIMELINE_SNAPSHOT={
    "1995",
    "영국",
    "기타의 층위, 이펙트, 음향적 질감",
-   "",
    "",
    "https://docs.google.com/document/d/1nZ-lLjdmds_a4fD9vLDePeEwbIetkaOze379oJzoJd8/edit"
   ],
@@ -935,7 +868,6 @@ window.TIMELINE_SNAPSHOT={
    "영국",
    "전자음악의 리듬·음색·형식 실험",
    "",
-   "",
    "https://docs.google.com/document/d/1kkZD8686xSDTqKBupmBO0Mn87X2gHJJv3Jj0YU5xTs8/edit"
   ],
   [
@@ -946,7 +878,6 @@ window.TIMELINE_SNAPSHOT={
    "2010",
    "영국, 미국",
    "1970~80년대 포스트펑크 어법의 재해석",
-   "",
    "",
    "https://docs.google.com/document/d/1N0SgHSJbiJX0hYfYOLvaq-g_4wDA_eaAv2014l6r42g/edit"
   ],
@@ -959,7 +890,6 @@ window.TIMELINE_SNAPSHOT={
    "중국, 미국",
    "투자·부채, 환율전쟁, 위안화 절하, 불가능한 삼위일체",
    "",
-   "",
    "https://docs.google.com/document/d/1an-pdF9BFoQHkSUGyw7SIOWbIloOCQzVzJYpQlr5YWA/edit"
   ],
   [
@@ -970,7 +900,6 @@ window.TIMELINE_SNAPSHOT={
    "",
    "유럽",
    "유로존, 국채·금리, 긴축정책, 양적완화",
-   "",
    "",
    "https://docs.google.com/document/d/1XaXgkuYHz4OE032YoNtQ8aX6KXBlaohjdB9ru1zddBo/edit"
   ]

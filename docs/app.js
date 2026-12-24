@@ -10,14 +10,35 @@ const clean=s=>s.replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F
 const brief=s=>s.replace(/\s*\([A-Za-z][^)]*\)/g,'');
 const ylab=v=>v<0?'기원전 '+-v:String(v);
 const span=o=>ylab(o.s)+(o.e!=null&&o.e!==o.s?'–'+ylab(o.e):o.era&&o.e==null?'–':'');
+const MEDIA=window.TIMELINE_MEDIA||{};
+const norm=s=>brief(clean(s)).replace(/\s+/g,' ').trim();
+const MKEY=Object.fromEntries(Object.entries(MEDIA).map(([k,v])=>[norm(k),v]));
+const EM=window.TIMELINE_EMOJI;
+const LEMO=['🇰🇷','🌍','🎵','🎬'];
+const media=o=>MKEY[norm(o.key)]||MKEY[o.name]||{};
+const rule=o=>(o.sub&&EM.detail.find(r=>r[2].test(o.sub)))||EM.detail.find(r=>r[3].test(o.name))||EM.kind.find(r=>r[2].test(o.type))||(o.era?EM.era:EM.event);
+const PICK=Object.entries(EM.pick);
+const emo=o=>(PICK.find(([k])=>o.name.includes(k))||rule(o))[+PICK.some(([k])=>o.name.includes(k))];
+const urls=o=>String(o.url||'').split(/\s+/).filter(u=>/^https:\/\//.test(u));
+const ytId=u=>{try{const x=new URL(u),h=x.hostname.replace(/^(www|m|music)\./,'');const id=h==='youtu.be'?x.pathname.slice(1).split('/')[0]:h==='youtube.com'?(x.searchParams.get('v')||(x.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)||[])[1]):'';return /^[\w-]{11}$/.test(id||'')?id:null}catch{return null}};
+const video=o=>urls(o).map(ytId).find(Boolean);
+const wiki=u=>{try{const x=new URL(u),m=x.hostname.match(/^([a-z-]+)\.(?:m\.)?wikipedia\.org$/);return m&&x.pathname.startsWith('/wiki/')?`https://${m[1]}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(decodeURIComponent(x.pathname.slice(6)))}`:null}catch{return null}};
+const PIC=new Map();
+// 대표 사진: 시트의 유튜브 → 시트의 위키백과 → 미리 골라 둔 사진
+function pic(o){
+  if(PIC.has(o))return PIC.get(o);
+  const id=video(o),w=urls(o).find(wiki),m=media(o),base=m.img?{src:m.img,page:m.page,pos:m.pos}:null;
+  const p=id?Promise.resolve({src:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,yt:id}):
+    w?fetch(wiki(w)).then(r=>r.ok?r.json():null).then(d=>d?.thumbnail?.source?{src:d.thumbnail.source,page:w}:base).catch(()=>base):Promise.resolve(base);
+  PIC.set(o,p);return p}
 let ALL=[],HIDE=[],on=store.get('lanes',null),zoom=+store.get('zoom',1),sel=null,q='',Y=v=>v,nodes=new Map();
 if(!Array.isArray(on)||!on.length)on=[0,1,2,3];
 
 function parse(raw){
   const rows=t=>{const h=t[0];return t.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])))};
   const lane=(kind,reg)=>/사건|역사|종합/.test(kind)||!kind?(split(reg)[0]==='한국'?0:1):kind==='음악'?2:3;
-  const eras=rows(raw.eras).filter(r=>r['이름']&&num(r['시작연도'])!=null).map(r=>({era:true,key:r['이름'],name:clean(r['이름']),kind:r['구분'],s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(r['분야'],r['지역']),region:r['지역'],sum:r['핵심 특징'],mine:r['내 생각'],note:r['상세노트'],url:r['URL'],eras:[]}));
-  const items=rows(raw.items).filter(r=>r['제목']&&num(r['시작연도'])!=null).map(r=>({key:r['제목'],name:clean(r['제목']),kind:[r['유형'],r['세부유형']].filter(Boolean).join(' · '),s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(r['유형'],r['지역']),region:r['지역'],sum:r['요약'],mine:r['내 생각'],rel:r['관련 항목'],note:r['상세노트'],url:r['URL'],eras:split(r['시대·사조'])}));
+  const eras=rows(raw.eras).filter(r=>r['이름']&&num(r['시작연도'])!=null).map(r=>({era:true,key:r['이름'],name:clean(r['이름']),kind:r['구분'],type:r['분야'],s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(r['분야'],r['지역']),region:r['지역'],sum:r['핵심 특징'],note:r['상세노트'],url:r['URL'],eras:[]}));
+  const items=rows(raw.items).filter(r=>r['제목']&&num(r['시작연도'])!=null).map(r=>({key:r['제목'],name:clean(r['제목']),type:r['유형'],sub:r['세부유형'],kind:[r['유형'],r['세부유형']].filter(Boolean).join(' · '),s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(r['유형'],r['지역']),region:r['지역'],sum:r['요약'],rel:r['관련 항목'],note:r['상세노트'],url:r['URL'],eras:split(r['시대·사조'])}));
   HIDE=eras.filter(e=>/개관/.test(e.name));
   ALL=[...eras.filter(e=>!HIDE.includes(e)),...items];
   if(!ALL.length)throw Error('empty');
@@ -31,12 +52,12 @@ function scale(){
 }
 function maxLanes(w){return w<560?2:w<860?3:4}
 function shown(){const w=chart.clientWidth,m=maxLanes(w);return(on.length>m?on.slice(-m):on).slice().sort()}
-function put(o,el){el.onclick=()=>pick(o);(nodes.get(o)||nodes.set(o,[]).get(o)).push(el);return el}
+function put(o,el){el.onclick=()=>pick(o);el.onpointerenter=e=>{if(e.pointerType==='mouse')peek(o,e)};el.onpointermove=e=>{if(e.pointerType==='mouse')place(e.clientX,e.clientY)};el.onpointerleave=()=>unpeek();el.onfocus=()=>{if(el.matches(':focus-visible')){const b=el.getBoundingClientRect();peek(o,{clientX:b.right,clientY:b.top},0)}};el.onblur=()=>unpeek();(nodes.get(o)||nodes.set(o,[]).get(o)).push(el);return el}
 
 function dodge(list,box,x,w,floor,inside){
   let prev=floor;
   list.sort((a,b)=>a.s-b.s).forEach(o=>{
-    const y=Y(o.s)-(inside?box.y0:0),p=put(o,mk('button','p',brief(o.name)));
+    const y=Y(o.s)-(inside?box.y0:0),p=put(o,mk('button','p',emo(o)+' '+brief(o.name)));
     p.prepend(mk('small','',span(o)));
     p.style.cssText=`left:${x}px;width:${w}px`;box.el.append(p);
     const top=Math.max(y-10,prev);p.style.top=top+'px';
@@ -50,8 +71,8 @@ function draw(){
   const vis=shown(),total=chart.clientWidth,rail=total<560?42:56;
   const sum=vis.reduce((a,i)=>a+W[i],0),cw=vis.map(i=>(total-rail)*W[i]/sum);
   $('heads').style.gridTemplateColumns=rail+'px '+cw.map(v=>v+'px').join(' ');
-  $('heads').replaceChildren(Object.assign(mk('div'),{id:'now'}),...vis.map(i=>{const e=mk('div','l',LANES[i]);e.style.setProperty('--c',`var(--k${i})`);return e}));
-  $('lanes').replaceChildren(...LANES.map((n,i)=>{const b=mk('button','',n);b.id='lane'+i;b.style.setProperty('--c',`var(--k${i})`);b.setAttribute('aria-pressed',vis.includes(i));b.onclick=()=>toggle(i);return b}));
+  $('heads').replaceChildren(Object.assign(mk('div'),{id:'now'}),...vis.map(i=>{const e=mk('div','l',LEMO[i]+' '+LANES[i]);e.style.setProperty('--c',`var(--k${i})`);return e}));
+  $('lanes').replaceChildren(...LANES.map((n,i)=>{const b=mk('button','',n);b.prepend(mk('span','e',LEMO[i]+' '));b.id='lane'+i;b.style.setProperty('--c',`var(--k${i})`);b.setAttribute('aria-pressed',vis.includes(i));b.onclick=()=>toggle(i);return b}));
   let x=rail,bottom=Y(Y.b);
   const lanesEl=vis.map((i,n)=>{const l=mk('div','lane');l.style.cssText=`left:${x}px;width:${cw[n]}px;--c:var(--k${i})`;x+=cw[n];chart.append(l);return l});
   const steps=[1,2,5,10,20,50,100,200,500];let last=-99;
@@ -70,7 +91,7 @@ function draw(){
       cl.forEach(r=>{let sp=1;while(r.c+sp<cols.length&&!cl.some(k=>k!==r&&k.c===r.c+sp&&k.y0<r.y1&&k.y1>r.y0))sp++;band(r,cols.length,sp)});cl=[]};
     const band=(r,k,sp)=>{const o=r.o,b=mk('div','band'+(o.era?'':' ev')+(o.era&&o.e==null?' open':''));
       const w=bw/k;b.style.cssText=`left:${r.c*w+2}px;width:${w*sp-4}px;top:${r.y0}px;height:${r.y1-r.y0-2}px`;L.append(b);const nar=w*sp<70;if(nar){b.classList.add('nar')}
-      const t=put(o,mk('button','t',brief(o.name)));t.append(mk('small','',span(o)));b.append(t);if(nar)t.style.maxHeight=r.y1-r.y0-2+'px';
+      const t=put(o,mk('button','t',emo(o)+' '+brief(o.name)));t.append(mk('small','',span(o)));b.append(t);if(nar)t.style.maxHeight=r.y1-r.y0-2+'px';
       const ch=pts.filter(p=>inBand(p)===o);let need=t.offsetHeight;
       if(ch.length)need=dodge(ch,{el:b,y0:r.y0},6,w*sp-16,need+2,true)+4;
       if(need>r.y1-r.y0)b.style.height=need+'px';bottom=Math.max(bottom,r.y0+need)};
@@ -79,10 +100,11 @@ function draw(){
   });
   chart.style.height=bottom+30+'px';mark();now();
 }
+const SEL=()=>sel;
 function mark(){
   let hit=null;
-  if(q){const s=q.toLowerCase();hit=new Set(ALL.filter(o=>[o.name,o.region,o.sum,o.kind,o.mine,...o.eras].join(' ').toLowerCase().includes(s)))}
-  else if(sel){hit=new Set([sel,...kids(sel),...ALL.filter(e=>e.era&&sel.eras.includes(e.key))])}
+  if(q){const s=q.toLowerCase();hit=new Set(ALL.filter(o=>[o.name,o.region,o.sum,o.kind,...o.eras].join(' ').toLowerCase().includes(s)))}
+  else if(sel||peeked){const sel=peeked||SEL();hit=new Set([sel,...kids(sel),...ALL.filter(e=>e.era&&sel.eras.includes(e.key))])}
   chart.classList.toggle('dim',!!hit);
   nodes.forEach((els,o)=>els.forEach(el=>{el.classList.toggle('on',!!hit?.has(o));el.classList.toggle('sel',o===sel);if(el.className.startsWith('t'))el.parentNode.classList.toggle('on',!!hit?.has(o)||!!hit&&kids(o).some(k=>hit.has(k)&&k.lane===o.lane))}));
   return hit;
@@ -92,18 +114,42 @@ function go(o){
   jump(o.s);pick(o);
 }
 function jump(v){const t=chart.getBoundingClientRect().top+scrollY+Y(v)-$('bar').offsetHeight-24;scrollTo(0,t)}
-function row(o){const b=mk('button','go');b.style.setProperty('--c',`var(--k${o.lane})`);b.append(mk('i'),mk('b','',span(o)),mk('span','',brief(o.name)));b.onclick=()=>go(o);return b}
+let ptimer=0,peeked=null,px=0,py=0;
+const tip=$('tip');
+function place(x,y){px=x;py=y;if(tip.hidden)return;const w=tip.offsetWidth,h=tip.offsetHeight,top=$('bar').getBoundingClientRect().bottom+8;
+  tip.style.left=(x+18+w>innerWidth-8?Math.max(8,x-w-18):x+18)+'px';tip.style.top=Math.max(top,Math.min(y-30,innerHeight-h-8))+'px'}
+function peek(o,e,wait=90){clearTimeout(ptimer);px=e.clientX;py=e.clientY;ptimer=setTimeout(()=>showTip(o),peeked?0:wait)}
+function unpeek(){clearTimeout(ptimer);ptimer=setTimeout(()=>{peeked=null;tip.hidden=true;mark()},60)}
+function photo(box,o,cls){pic(o).then(p=>{if(!p)return box.remove();const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.className=cls||'';im.onload=()=>{box.replaceChildren(im,...(p.yt?[mk('b','play','▶')]:[]));box.classList.add('ok');if(box.closest('#tip'))place(px,py)};im.onerror=()=>{box.remove()};if(p.pos)im.style.objectPosition=p.pos;im.src=p.src})}
+function showTip(o){
+  if(sel===o&&!$('card').hidden)return;
+  peeked=o;tip.style.setProperty('--c',`var(--k${o.lane})`);
+  const ph=mk('div','ph',emo(o)),tx=mk('div','tx'),k=o.era?kids(o).length:0;
+  tx.append(mk('small','',[span(o),o.region].filter(Boolean).join(' · ')),mk('strong','',emo(o)+' '+brief(o.name)));
+  if(o.sum)tx.append(mk('p','',o.sum));
+  if(k)tx.append(mk('em','',`담긴 항목 ${k}개`));
+  tip.replaceChildren(ph,tx);tip.hidden=false;place(px,py);photo(ph,o);mark();
+}
+function row(o){const b=mk('button','go');b.style.setProperty('--c',`var(--k${o.lane})`);b.append(mk('i'),mk('b','',span(o)),mk('span','',emo(o)+' '+brief(o.name)));b.onclick=()=>go(o);return b}
 function link(u,t){const a=mk('a','',t);a.href=u;a.target='_blank';a.rel='noopener';return a}
 function pick(o){
+  clearTimeout(ptimer);peeked=null;tip.hidden=true;
   if(sel===o&&!$('card').hidden){close();return}
   sel=o;const c=$('card');c.style.setProperty('--c',`var(--k${o.lane})`);c.replaceChildren();
   const x=mk('button','','×');x.id='x';x.setAttribute('aria-label','닫기');x.onclick=close;
-  c.append(x,mk('h2','',o.name),mk('p','m',[span(o),o.kind,o.region].filter(Boolean).join(' · ')));
+  const ph=mk('div','ph big',emo(o));photo(ph,o);
+  c.append(x,ph,mk('h2','',emo(o)+' '+o.name),mk('p','m',[span(o),o.kind,o.region].filter(Boolean).join(' · ')));
   if(o.sum)c.append(mk('p','',o.sum));
-  if(o.mine){c.append(mk('h3','','내 생각'),mk('blockquote','',o.mine))}
-  const L=mk('p');if(/^https:\/\//.test(o.note))L.append(link(o.note,'상세노트 열기'));
-  String(o.url||'').split(/\s+/).filter(u=>/^https:\/\//.test(u)).forEach(u=>{let h;try{h=new URL(u).hostname.replace('www.','')}catch{return}L.append(L.childNodes.length?' · ':'',link(u,h))});
+  const vid=video(o);
+  if(vid){ph.classList.add('vid');ph.tabIndex=0;ph.setAttribute('role','button');ph.setAttribute('aria-label','영상 재생');
+    ph.onclick=()=>{const f=mk('iframe');f.src=`https://www.youtube-nocookie.com/embed/${vid}?autoplay=1`;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=o.name+' 영상';f.referrerPolicy='strict-origin-when-cross-origin';ph.replaceWith(Object.assign(mk('div','ph big ok')));c.querySelector('.ph').append(f)};
+    ph.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ph.click()}}}
+  const L=mk('p','links');if(/^https:\/\//.test(o.note))L.append(link(o.note,'📝 상세노트 열기'));
+  urls(o).forEach(u=>{let h;try{h=new URL(u).hostname.replace('www.','')}catch{return}L.append(link(u,(ytId(u)?'▶️ ':'🔗 ')+h))});
   if(L.childNodes.length)c.append(L);
+  const nav=mk('div','nav'),same=ALL.filter(a=>a.lane===o.lane).sort((a,b)=>a.s-b.s||(b.e??b.s)-(a.e??a.s)),ix=same.indexOf(o);
+  [[-1,'← ','이전'],[1,'→ ','다음']].forEach(([d,a,t])=>{const n=same[ix+d],b=mk('button','',n?(d<0?a:'')+emo(n)+' '+brief(n.name)+(d>0?' →':''):'');b.disabled=!n;if(!n)b.style.visibility='hidden';else{b.setAttribute('aria-label',t+': '+n.name);b.onclick=()=>go(n)}nav.append(b)});
+  c.append(nav);
   const sect=(t,l)=>{if(l.length)c.append(mk('h3','',t),...l.map(row))};
   sect('속한 시대·사조',ALL.filter(e=>e.era&&o.eras.includes(e.key)));
   if(o.era)sect('여기에 담긴 항목',kids(o).sort((a,b)=>a.s-b.s));
@@ -111,7 +157,8 @@ function pick(o){
   if(names.length)c.append(mk('h3','','관련 항목'),...names.map(s=>{const f=ALL.filter(a=>a!==o&&s.startsWith(a.key)).sort((a,b)=>b.key.length-a.key.length)[0];const m=f&&s.slice(f.key.length).trim();if(!f)return mk('p','',s);const r=row(f);if(m)r.lastChild.textContent+=' '+m;return r}));
   const E=o.e??o.s,g=a=>Math.max(0,a.s-E,o.s-(a.e??a.s)),r=o.s<1900?25:3;
   sect('같은 무렵, 다른 분야',ALL.filter(a=>a.lane!==o.lane&&!o.eras.includes(a.key)&&!a.eras.includes(o.key)&&g(a)<=r).sort((a,b)=>g(a)-g(b)||Math.abs(a.s-o.s)-Math.abs(b.s-o.s)).slice(0,6));
-  c.hidden=false;c.scrollTop=0;mark();
+  pic(o).then(p=>{if(p&&!p.yt&&p.page&&sel===o){const a=link(p.page,'사진: 위키백과');a.className='src';c.append(a)}});
+  c.hidden=false;c.scrollTop=0;c.classList.remove('in2');void c.offsetWidth;c.classList.add('in2');mark();
 }
 function close(){sel=null;$('card').hidden=true;mark()}
 function toggle(i){const v=shown(),m=maxLanes(chart.clientWidth),y=nowYear();
@@ -124,15 +171,25 @@ function boot(raw){parse(raw);
   draw();
   const ys=[...new Set([Y.a,1600,1700,1800,1850,1900,1920,1940,1960,1970,1980,1990,2000,2010])];
   $('jump').replaceChildren(new Option('연도 이동',''),...ys.filter(v=>v>=Y.a&&v<Y.b||v===Y.a).map(v=>new Option(ylab(v)+'년',v)));
+  const used=new Map(ALL.map(o=>[rule(o)[0],rule(o)[1]])),order=[...EM.detail,...EM.kind,EM.event,EM.era].map(r=>r[0]);
+  $('legend').replaceChildren(...order.filter(e=>used.has(e)).map(e=>mk('span','',e+' '+used.get(e))));
   $('foot').textContent='1900년 이후는 항목이 많아 시간 간격을 더 넓게 그렸습니다.'+(HIDE.length?' '+HIDE.map(h=>'“'+h.name+'”').join(', ')+'은 한 세기를 모두 덮어서 칸으로 그리지 않았습니다.':'');
-  if(sel){const k=sel.key,e=sel.era;sel=null;const o=ALL.find(a=>a.key===k&&!!a.era===!!e);o?pick(o):close()}}
+  if(sel){const k=sel.key,e=sel.era;sel=null;PIC.clear();const o=ALL.find(a=>a.key===k&&!!a.era===!!e);o?pick(o):close()}}
+peeked=null;
 const say=t=>$('status').textContent=ALL.length+'개 항목 · '+t;
 $('q').oninput=e=>{q=e.target.value.trim();const h=mark();$('n').hidden=!q;$('n').textContent=q?h.size+'개':''};
 $('q').onkeydown=e=>{if(e.key==='Enter'&&q){const h=[...mark()].sort((a,b)=>a.s-b.s);if(!h.length)return;const i=h.indexOf(sel);sel=null;go(h[(i+1)%h.length])}};
 $('jump').onchange=e=>{if(e.target.value!=='')jump(+e.target.value);e.target.value=''};
 $('zoom').value=String(zoom).replace('0.','.');
 $('zoom').onchange=e=>{const y=nowYear();zoom=+e.target.value;store.set('zoom',zoom);draw();keep(y)};
-addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){unpeek();close()}
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&sel&&!$('card').hidden&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&!/INPUT|SELECT|IFRAME/.test(document.activeElement?.tagName))$('card').querySelectorAll('.nav button')[e.key==='ArrowLeft'?0:1]?.click()});
+// 마우스가 가리키는 해를 가로줄로 보여준다
+const line=mk('div');line.id='line';line.append(mk('span'));
+const yearAt=y=>{let a=Y.a,b=Y.b;while(b-a>.05){const m=(a+b)/2;Y(m)<y?a=m:b=m}return Math.floor(a+.05)};
+chart.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const y=e.clientY-chart.getBoundingClientRect().top;if(!line.isConnected)chart.append(line);line.style.top=y+'px';line.firstChild.textContent=ylab(yearAt(y));line.hidden=false});
+chart.addEventListener('pointerleave',()=>{line.hidden=true});
+addEventListener('scroll',()=>{line.hidden=true;if(peeked)unpeek()},{passive:true});
 let tk=0;addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(()=>{tk=0;now()})},{passive:true});
 boot(SNAP);say(SNAP.savedAt+'에 저장한 내용');
 const barRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--top',$('bar').offsetHeight+'px'));barRO.observe($('bar'));
