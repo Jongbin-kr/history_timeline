@@ -1,6 +1,9 @@
 {
 const CFG=window.TIMELINE_CONFIG||{},SNAP=window.TIMELINE_SNAPSHOT;
-const LANES=['한국사','세계사','음악','영화·사상'],W=[1,1.6,1.35,1];
+// 세로줄 9개와, 그것을 묶는 분야 6개. 음악만 안에서 네 줄로 나뉜다.
+const LANES=['한국사','세계사','클래식','록','전자음악','기타 음악','영화','사상','기타'],W=[1.15,2,.85,.95,.85,.85,.85,.85,.85];
+const GROUPS=[['🇰🇷','한국사',[0]],['🌍','세계사',[1]],['🎵','음악',[2,3,4,5]],['🎬','영화',[6]],['💡','사상',[7]],['🎨','기타',[8]]];
+const G=[0,1,2,2,2,2,3,4,5],col=i=>`var(--k${G[i]})`;
 const $=i=>document.getElementById(i),chart=$('chart');
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('tl-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('tl-'+k,JSON.stringify(v))}catch{}}};
@@ -14,7 +17,7 @@ const MEDIA=window.TIMELINE_MEDIA||{};
 const norm=s=>brief(clean(s)).replace(/\s+/g,' ').trim();
 const MKEY=Object.fromEntries(Object.entries(MEDIA).map(([k,v])=>[norm(k),v]));
 const EM=window.TIMELINE_EMOJI;
-const LEMO=['🇰🇷','🌍','🎵','🎬'];
+const LEMO=['🇰🇷','🌍','🎻','🎸','🎛️','🎷','🎬','💡','🎨'];
 const media=o=>MKEY[norm(o.key)]||MKEY[o.name]||{};
 const rule=o=>(o.sub&&EM.detail.find(r=>r[2].test(o.sub)))||EM.detail.find(r=>r[3].test(o.name))||EM.kind.find(r=>r[2].test(o.type))||(o.era?EM.era:EM.event);
 const PICK=Object.entries(EM.pick);
@@ -31,14 +34,19 @@ function pic(o){
   const p=id?Promise.resolve({src:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,yt:id}):
     w?fetch(wiki(w)).then(r=>r.ok?r.json():null).then(d=>d?.thumbnail?.source?{src:d.thumbnail.source,page:w}:base).catch(()=>base):Promise.resolve(base);
   PIC.set(o,p);return p}
-let ALL=[],HIDE=[],on=store.get('lanes',null),zoom=+store.get('zoom',1),sel=null,q='',Y=v=>v,nodes=new Map();
-if(!Array.isArray(on)||!on.length)on=[0,1,2,3];
+let ALL=[],HIDE=[],on=store.get('lanes2',null),zoom=+store.get('zoom',1),sel=null,q='',Y=v=>v,nodes=new Map();
+if(!Array.isArray(on)||!on.length)on=[8,7,6,5,4,3,0,2,1]; // 화면이 좁으면 뒤쪽부터 보여준다
 
 function parse(raw){
   const rows=t=>{const h=t[0];return t.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])))};
-  const lane=(kind,reg)=>/사건|역사|종합/.test(kind)||!kind?(split(reg)[0]==='한국'?0:1):kind==='음악'?2:3;
-  const eras=rows(raw.eras).filter(r=>r['이름']&&num(r['시작연도'])!=null).map(r=>({era:true,key:r['이름'],name:clean(r['이름']),kind:r['구분'],type:r['분야'],s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(r['분야'],r['지역']),region:r['지역'],sum:r['핵심 특징'],note:r['상세노트'],url:r['URL'],eras:[]}));
-  const items=rows(raw.items).filter(r=>r['제목']&&num(r['시작연도'])!=null).map(r=>({key:r['제목'],name:clean(r['제목']),type:r['유형'],sub:r['세부유형'],kind:[r['유형'],r['세부유형']].filter(Boolean).join(' · '),s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(r['유형'],r['지역']),region:r['지역'],sum:r['요약'],rel:r['관련 항목'],note:r['상세노트'],url:r['URL'],eras:split(r['시대·사조'])}));
+  const hist=reg=>split(reg)[0]==='한국'?0:1,MUS={'클래식':2,'록':3,'전자음악':4};
+  // 음악의 세부 분야: 세부유형 → 제목 → 속한 사조(사조면 담긴 항목) 순서로 찾고, 없으면 기타 음악
+  const genre=(sub,name)=>{const m=EM.detail.filter(d=>MUS[d[1]]||d[1]==='재즈');const f=(sub&&m.find(d=>d[2].test(sub)))||m.find(d=>d[3].test(name));return f?MUS[f[1]]??5:null};
+  const lane=(type,sub,name,reg,near)=>type==='음악'?genre(sub,name)??near.find(i=>G[i]===2)??5:type==='영화'?6:type==='철학'?7:/문학|미술/.test(type)?8:
+    type==='인물'?(/음악|작곡|가수|연주|밴드/.test(sub)?genre('',name)??near.find(i=>G[i]===2)??5:/영화|감독|배우/.test(sub)?6:/철학|사상/.test(sub)?7:/미술|화가|문학|작가|시인|건축/.test(sub)?8:near[0]??hist(reg)):hist(reg);
+  const raws=rows(raw.items);
+  const eras=rows(raw.eras).filter(r=>r['이름']&&num(r['시작연도'])!=null).map(r=>({era:true,key:r['이름'],name:clean(r['이름']),kind:r['구분'],type:r['분야'],s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(r['분야'],'',clean(r['이름']),r['지역'],raws.filter(i=>i['유형']==='음악'&&split(i['시대·사조']).includes(r['이름'])).map(i=>genre(i['세부유형'],i['제목'])).filter(v=>v!=null)),region:r['지역'],sum:r['핵심 특징'],note:r['상세노트'],url:r['URL'],eras:[]}));
+  const items=raws.filter(r=>r['제목']&&num(r['시작연도'])!=null).map(r=>({key:r['제목'],name:clean(r['제목']),type:r['유형'],sub:r['세부유형'],kind:[r['유형'],r['세부유형']].filter(Boolean).join(' · '),s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(r['유형'],r['세부유형'],clean(r['제목']),r['지역'],split(r['시대·사조']).map(k=>eras.find(e=>e.key===k)?.lane).filter(v=>v!=null)),region:r['지역'],sum:r['요약'],rel:r['관련 항목'],note:r['상세노트'],url:r['URL'],eras:split(r['시대·사조'])}));
   HIDE=eras.filter(e=>/개관/.test(e.name));
   ALL=[...eras.filter(e=>!HIDE.includes(e)),...items];
   if(!ALL.length)throw Error('empty');
@@ -50,8 +58,9 @@ function scale(){
   Y=v=>{let y=0,p=a;for(const[b,k]of seg){const end=Math.min(v,b);if(end>p){y+=(end-p)*k;p=end}if(v<=b)break}return y*zoom+18};
   Y.a=a;Y.b=hi;Y.k=v=>seg.find(s=>v<s[0])[1]*zoom;
 }
-function maxLanes(w){return w<560?2:w<860?3:4}
-function shown(){const w=chart.clientWidth,m=maxLanes(w);return(on.length>m?on.slice(-m):on).slice().sort()}
+function maxLanes(w){return w<560?2:w<800?4:w<1060?6:9}
+const has=i=>ALL.some(o=>o.lane===i);
+function shown(){const m=maxLanes(chart.clientWidth);let l=on.filter(has);if(!l.length)l=LANES.map((_,i)=>i).filter(has);return l.slice(-m).sort((a,b)=>a-b)}
 function put(o,el){el.onclick=()=>pick(o);el.onpointerenter=e=>{if(e.pointerType==='mouse')peek(o,e)};el.onpointermove=e=>{if(e.pointerType==='mouse')place(e.clientX,e.clientY)};el.onpointerleave=()=>unpeek();el.onfocus=()=>{if(el.matches(':focus-visible')){const b=el.getBoundingClientRect();peek(o,{clientX:b.right,clientY:b.top},0)}};el.onblur=()=>unpeek();(nodes.get(o)||nodes.set(o,[]).get(o)).push(el);return el}
 
 function dodge(list,box,x,w,floor,inside){
@@ -71,10 +80,12 @@ function draw(){
   const vis=shown(),total=chart.clientWidth,rail=total<560?42:56;
   const sum=vis.reduce((a,i)=>a+W[i],0),cw=vis.map(i=>(total-rail)*W[i]/sum);
   $('heads').style.gridTemplateColumns=rail+'px '+cw.map(v=>v+'px').join(' ');
-  $('heads').replaceChildren(Object.assign(mk('div'),{id:'now'}),...vis.map(i=>{const e=mk('div','l',LEMO[i]+' '+LANES[i]);e.style.setProperty('--c',`var(--k${i})`);return e}));
-  $('lanes').replaceChildren(...LANES.map((n,i)=>{const b=mk('button','',n);b.prepend(mk('span','e',LEMO[i]+' '));b.id='lane'+i;b.style.setProperty('--c',`var(--k${i})`);b.setAttribute('aria-pressed',vis.includes(i));b.onclick=()=>toggle(i);return b}));
+  $('heads').replaceChildren(Object.assign(mk('div'),{id:'now'}),...vis.map(i=>{const e=mk('div','l',LEMO[i]+' '+LANES[i]);e.style.setProperty('--c',col(i));return e}));
+  const btn=(id,emoji,name,ids,c)=>{const b=mk('button',c,name),any=ids.some(has);b.prepend(mk('span','e',emoji+' '));b.id=id;b.style.setProperty('--c',col(ids[0]));b.setAttribute('aria-pressed',ids.some(i=>vis.includes(i)));
+    if(!any){b.disabled=true;b.title='아직 항목이 없어요. 시트에 추가하면 나타납니다.'}b.onclick=()=>toggle(ids,id);return b};
+  $('lanes').replaceChildren(...GROUPS.flatMap(([e,n,ids],g)=>[btn('g'+g,e,n,ids,''),...(ids.length>1&&ids.some(i=>vis.includes(i))?ids.map(i=>btn('lane'+i,LEMO[i],LANES[i],[i],'sub')):[])]));
   let x=rail,bottom=Y(Y.b);
-  const lanesEl=vis.map((i,n)=>{const l=mk('div','lane');l.style.cssText=`left:${x}px;width:${cw[n]}px;--c:var(--k${i})`;x+=cw[n];chart.append(l);return l});
+  const lanesEl=vis.map((i,n)=>{const l=mk('div','lane');l.style.cssText=`left:${x}px;width:${cw[n]}px;--c:${col(i)}`;x+=cw[n];chart.append(l);return l});
   const steps=[1,2,5,10,20,50,100,200,500];let last=-99;
   for(let v=Y.a;v<=Y.b;){const st=steps.find(s=>s*Y.k(v)>=(total<560?70:58))||500;v=Math.ceil(v/st)*st;if(v>Y.b)break;
     if(Y(v)-last>30){const t=mk('div','tick'+(v%100===0?' big':''));t.style.top=Y(v)+'px';t.append(mk('span','',ylab(v)));chart.append(t);last=Y(v)}v+=st}
@@ -90,7 +101,7 @@ function draw(){
       cl.forEach(r=>{let c=cols.findIndex(e=>e<=r.y0+.5);if(c<0){c=cols.length}cols[c]=r.y1;r.c=c});
       cl.forEach(r=>{let sp=1;while(r.c+sp<cols.length&&!cl.some(k=>k!==r&&k.c===r.c+sp&&k.y0<r.y1&&k.y1>r.y0))sp++;band(r,cols.length,sp)});cl=[]};
     const band=(r,k,sp)=>{const o=r.o,b=mk('div','band'+(o.era?'':' ev')+(o.era&&o.e==null?' open':''));
-      const w=bw/k;b.style.cssText=`left:${r.c*w+2}px;width:${w*sp-4}px;top:${r.y0}px;height:${r.y1-r.y0-2}px`;L.append(b);const nar=w*sp<70;if(nar){b.classList.add('nar')}
+      const w=bw/k;b.style.cssText=`left:${r.c*w+2}px;width:${w*sp-4}px;top:${r.y0}px;height:${r.y1-r.y0-2}px`;L.append(b);const thin=w*sp<70,slim=thin&&w*sp>=54&&brief(o.name).split(' ').every(v=>v.length<=3),nar=thin&&!slim;if(thin)b.classList.add(slim?'slim':'nar')
       const t=put(o,mk('button','t',emo(o)+' '+brief(o.name)));t.append(mk('small','',span(o)));b.append(t);if(nar)t.style.maxHeight=r.y1-r.y0-2+'px';
       const ch=pts.filter(p=>inBand(p)===o);let need=t.offsetHeight;
       if(ch.length)need=dodge(ch,{el:b,y0:r.y0},6,w*sp-16,need+2,true)+4;
@@ -110,7 +121,7 @@ function mark(){
   return hit;
 }
 function go(o){
-  if(!shown().includes(o.lane)){on=on.filter(i=>i!==o.lane).concat(o.lane);store.set('lanes',on);draw()}
+  if(!shown().includes(o.lane)){on=on.filter(i=>i!==o.lane).concat(o.lane);store.set('lanes2',on);draw()}
   jump(o.s);pick(o);
 }
 function jump(v){const t=chart.getBoundingClientRect().top+scrollY+Y(v)-$('bar').offsetHeight-24;scrollTo(0,t)}
@@ -123,19 +134,19 @@ function unpeek(){clearTimeout(ptimer);ptimer=setTimeout(()=>{peeked=null;tip.hi
 function photo(box,o,cls){pic(o).then(p=>{if(!p)return box.remove();const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.className=cls||'';im.onload=()=>{box.replaceChildren(im,...(p.yt?[mk('b','play','▶')]:[]));box.classList.add('ok');if(box.closest('#tip'))place(px,py)};im.onerror=()=>{box.remove()};if(p.pos)im.style.objectPosition=p.pos;im.src=p.src})}
 function showTip(o){
   if(sel===o&&!$('card').hidden)return;
-  peeked=o;tip.style.setProperty('--c',`var(--k${o.lane})`);
+  peeked=o;tip.style.setProperty('--c',col(o.lane));
   const ph=mk('div','ph',emo(o)),tx=mk('div','tx'),k=o.era?kids(o).length:0;
   tx.append(mk('small','',[span(o),o.region].filter(Boolean).join(' · ')),mk('strong','',emo(o)+' '+brief(o.name)));
   if(o.sum)tx.append(mk('p','',o.sum));
   if(k)tx.append(mk('em','',`담긴 항목 ${k}개`));
   tip.replaceChildren(ph,tx);tip.hidden=false;place(px,py);photo(ph,o);mark();
 }
-function row(o){const b=mk('button','go');b.style.setProperty('--c',`var(--k${o.lane})`);b.append(mk('i'),mk('b','',span(o)),mk('span','',emo(o)+' '+brief(o.name)));b.onclick=()=>go(o);return b}
+function row(o){const b=mk('button','go');b.style.setProperty('--c',col(o.lane));b.append(mk('i'),mk('b','',span(o)),mk('span','',emo(o)+' '+brief(o.name)));b.onclick=()=>go(o);return b}
 function link(u,t){const a=mk('a','',t);a.href=u;a.target='_blank';a.rel='noopener';return a}
 function pick(o){
   clearTimeout(ptimer);peeked=null;tip.hidden=true;
   if(sel===o&&!$('card').hidden){close();return}
-  sel=o;const c=$('card');c.style.setProperty('--c',`var(--k${o.lane})`);c.replaceChildren();
+  sel=o;const c=$('card');c.style.setProperty('--c',col(o.lane));c.replaceChildren();
   const x=mk('button','','×');x.id='x';x.setAttribute('aria-label','닫기');x.onclick=close;
   const ph=mk('div','ph big',emo(o));photo(ph,o);
   c.append(x,ph,mk('h2','',emo(o)+' '+o.name),mk('p','m',[span(o),o.kind,o.region].filter(Boolean).join(' · ')));
@@ -147,7 +158,7 @@ function pick(o){
   const L=mk('p','links');if(/^https:\/\//.test(o.note))L.append(link(o.note,'📝 상세노트 열기'));
   urls(o).forEach(u=>{let h;try{h=new URL(u).hostname.replace('www.','')}catch{return}L.append(link(u,(ytId(u)?'▶️ ':'🔗 ')+h))});
   if(L.childNodes.length)c.append(L);
-  const nav=mk('div','nav'),same=ALL.filter(a=>a.lane===o.lane).sort((a,b)=>a.s-b.s||(b.e??b.s)-(a.e??a.s)),ix=same.indexOf(o);
+  const nav=mk('div','nav'),same=ALL.filter(a=>G[a.lane]===G[o.lane]).sort((a,b)=>a.s-b.s||(b.e??b.s)-(a.e??a.s)),ix=same.indexOf(o);
   [[-1,'← ','이전'],[1,'→ ','다음']].forEach(([d,a,t])=>{const n=same[ix+d],b=mk('button','',n?(d<0?a:'')+emo(n)+' '+brief(n.name)+(d>0?' →':''):'');b.disabled=!n;if(!n)b.style.visibility='hidden';else{b.setAttribute('aria-label',t+': '+n.name);b.onclick=()=>go(n)}nav.append(b)});
   c.append(nav);
   const sect=(t,l)=>{if(l.length)c.append(mk('h3','',t),...l.map(row))};
@@ -156,14 +167,15 @@ function pick(o){
   const names=String(o.rel||'').split(';').map(s=>s.trim()).filter(Boolean);
   if(names.length)c.append(mk('h3','','관련 항목'),...names.map(s=>{const f=ALL.filter(a=>a!==o&&s.startsWith(a.key)).sort((a,b)=>b.key.length-a.key.length)[0];const m=f&&s.slice(f.key.length).trim();if(!f)return mk('p','',s);const r=row(f);if(m)r.lastChild.textContent+=' '+m;return r}));
   const E=o.e??o.s,g=a=>Math.max(0,a.s-E,o.s-(a.e??a.s)),r=o.s<1900?25:3;
-  sect('같은 무렵, 다른 분야',ALL.filter(a=>a.lane!==o.lane&&!o.eras.includes(a.key)&&!a.eras.includes(o.key)&&g(a)<=r).sort((a,b)=>g(a)-g(b)||Math.abs(a.s-o.s)-Math.abs(b.s-o.s)).slice(0,6));
+  sect('같은 무렵, 다른 분야',ALL.filter(a=>G[a.lane]!==G[o.lane]&&!o.eras.includes(a.key)&&!a.eras.includes(o.key)&&g(a)<=r).sort((a,b)=>g(a)-g(b)||Math.abs(a.s-o.s)-Math.abs(b.s-o.s)).slice(0,6));
   pic(o).then(p=>{if(p&&!p.yt&&p.page&&sel===o){const a=link(p.page,'사진: 위키백과');a.className='src';c.append(a)}});
   c.hidden=false;c.scrollTop=0;c.classList.remove('in2');void c.offsetWidth;c.classList.add('in2');mark();
 }
 function close(){sel=null;$('card').hidden=true;mark()}
-function toggle(i){const v=shown(),m=maxLanes(chart.clientWidth),y=nowYear();
-  if(v.includes(i)){if(v.length<2)return;on=on.filter(k=>v.includes(k)&&k!==i)}else{on=on.filter(k=>v.includes(k));if(on.length>=m)on.shift();on.push(i)}
-  store.set('lanes',on);draw();$('lane'+i).focus();keep(y)}
+function toggle(ids,id){const v=shown(),y=nowYear(),cur=on.filter(k=>v.includes(k));
+  const next=ids.some(i=>v.includes(i))?cur.filter(k=>!ids.includes(k)):[...cur,...ids.filter(has).reverse()];
+  if(!next.length)return;on=next.slice(-maxLanes(chart.clientWidth));
+  store.set('lanes2',on);draw();($(id)||$('g2')).focus();keep(y)}
 function nowYear(){const y=$('bar').getBoundingClientRect().bottom-chart.getBoundingClientRect().top+24;let a=Y.a,b=Y.b;while(b-a>.5){const m=(a+b)/2;Y(m)<y?a=m:b=m}return Math.round(a)}
 function keep(v){if(v>Y.a)scrollTo(0,chart.getBoundingClientRect().top+scrollY+Y(v)-$('bar').offsetHeight-24)}
 function now(){const n=$('now');if(n)n.textContent=ylab(nowYear())}
