@@ -61,7 +61,8 @@ function scale(){
 function maxLanes(w){return w<560?2:w<800?4:w<1060?6:9}
 const has=i=>ALL.some(o=>o.lane===i);
 function shown(){const m=maxLanes(chart.clientWidth);let l=on.filter(has);if(!l.length)l=LANES.map((_,i)=>i).filter(has);return l.slice(-m).sort((a,b)=>a-b)}
-function put(o,el){el.onclick=()=>pick(o);el.onpointerenter=e=>{if(e.pointerType==='mouse')peek(o,e)};el.onpointermove=e=>{if(e.pointerType==='mouse')place(e.clientX,e.clientY)};el.onpointerleave=()=>unpeek();el.onfocus=()=>{if(el.matches(':focus-visible')){const b=el.getBoundingClientRect();peek(o,{clientX:b.right,clientY:b.top},0)}};el.onblur=()=>unpeek();(nodes.get(o)||nodes.set(o,[]).get(o)).push(el);return el}
+const OF=new WeakMap(); // 화면 요소 → 항목
+function put(o,el){OF.set(el,o);el.onclick=()=>pick(o);el.onfocus=()=>{if(el.matches(':focus-visible')){const b=el.getBoundingClientRect();peek(o,{clientX:b.right,clientY:b.top},0)}};el.onblur=()=>unpeek();(nodes.get(o)||nodes.set(o,[]).get(o)).push(el);return el}
 
 function dodge(list,box,x,w,floor,inside){
   let prev=floor;
@@ -75,12 +76,15 @@ function dodge(list,box,x,w,floor,inside){
     prev=top+p.offsetHeight+4});
   return prev;
 }
+let UW=store.get('w',{})||{},LW={}; // 사용자가 바꾼 비율, 지금 그려진 너비(px)
+const wt=i=>+UW[i]>0?+UW[i]:W[i];
 function draw(){
   nodes=new Map();chart.replaceChildren();scale();
   const vis=shown(),total=chart.clientWidth,rail=total<560?42:56;
-  const sum=vis.reduce((a,i)=>a+W[i],0),cw=vis.map(i=>(total-rail)*W[i]/sum);
+  const sum=vis.reduce((a,i)=>a+wt(i),0),cw=vis.map(i=>(total-rail)*wt(i)/sum);LW=Object.fromEntries(vis.map((i,n)=>[i,cw[n]]));
   $('heads').style.gridTemplateColumns=rail+'px '+cw.map(v=>v+'px').join(' ');
-  $('heads').replaceChildren(Object.assign(mk('div'),{id:'now'}),...vis.map(i=>{const e=mk('div','l',LEMO[i]+' '+LANES[i]);e.style.setProperty('--c',col(i));return e}));
+  $('heads').replaceChildren(Object.assign(mk('div'),{id:'now'}),...vis.map((i,n)=>{const e=mk('div','l',LEMO[i]+' '+LANES[i]);e.style.setProperty('--c',col(i));
+    if(n<vis.length-1){const g=mk('span','grip');g.dataset.a=i;g.dataset.b=vis[n+1];g.tabIndex=0;g.title='끌어서 너비 조절 · 두 번 누르면 처음 너비로';g.setAttribute('role','separator');g.setAttribute('aria-orientation','vertical');g.setAttribute('aria-label',LANES[i]+' 칼럼 너비');e.append(g)}return e}));
   const btn=(id,emoji,name,ids,c)=>{const b=mk('button',c,name),any=ids.some(has);b.prepend(mk('span','e',emoji+' '));b.id=id;b.style.setProperty('--c',col(ids[0]));b.setAttribute('aria-pressed',ids.some(i=>vis.includes(i)));
     if(!any){b.disabled=true;b.title='아직 항목이 없어요. 시트에 추가하면 나타납니다.'}b.onclick=()=>toggle(ids,id);return b};
   $('lanes').replaceChildren(...GROUPS.flatMap(([e,n,ids],g)=>[btn('g'+g,e,n,ids,''),...(ids.length>1&&ids.some(i=>vis.includes(i))?ids.map(i=>btn('lane'+i,LEMO[i],LANES[i],[i],'sub')):[])]));
@@ -101,7 +105,7 @@ function draw(){
       cl.forEach(r=>{let c=cols.findIndex(e=>e<=r.y0+.5);if(c<0){c=cols.length}cols[c]=r.y1;r.c=c});
       cl.forEach(r=>{let sp=1;while(r.c+sp<cols.length&&!cl.some(k=>k!==r&&k.c===r.c+sp&&k.y0<r.y1&&k.y1>r.y0))sp++;band(r,cols.length,sp)});cl=[]};
     const band=(r,k,sp)=>{const o=r.o,b=mk('div','band'+(o.era?'':' ev')+(o.era&&o.e==null?' open':''));
-      const w=bw/k;b.style.cssText=`left:${r.c*w+2}px;width:${w*sp-4}px;top:${r.y0}px;height:${r.y1-r.y0-2}px`;L.append(b);const thin=w*sp<70,slim=thin&&w*sp>=54&&brief(o.name).split(' ').every(v=>v.length<=3),nar=thin&&!slim;if(thin)b.classList.add(slim?'slim':'nar')
+      const w=bw/k;b.style.cssText=`left:${r.c*w+2}px;width:${w*sp-4}px;top:${r.y0}px;height:${r.y1-r.y0-2}px`;OF.set(b,o);b.onclick=e=>{if(e.target===b)pick(o)};L.append(b);const thin=w*sp<70,slim=thin&&w*sp>=54&&brief(o.name).split(' ').every(v=>v.length<=3),nar=thin&&!slim;if(thin)b.classList.add(slim?'slim':'nar')
       const t=put(o,mk('button','t',emo(o)+' '+brief(o.name)));t.append(mk('small','',span(o)));b.append(t);if(nar)t.style.maxHeight=r.y1-r.y0-2+'px';
       const ch=pts.filter(p=>inBand(p)===o);let need=t.offsetHeight;
       if(ch.length)need=dodge(ch,{el:b,y0:r.y0},6,w*sp-16,need+2,true)+4;
@@ -133,7 +137,7 @@ function peek(o,e,wait=90){clearTimeout(ptimer);px=e.clientX;py=e.clientY;ptimer
 function unpeek(){clearTimeout(ptimer);ptimer=setTimeout(()=>{peeked=null;tip.hidden=true;mark()},60)}
 function photo(box,o,cls){pic(o).then(p=>{if(!p)return box.remove();const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.className=cls||'';im.onload=()=>{box.replaceChildren(im,...(p.yt?[mk('b','play','▶')]:[]));box.classList.add('ok');if(box.closest('#tip'))place(px,py)};im.onerror=()=>{box.remove()};if(p.pos)im.style.objectPosition=p.pos;im.src=p.src})}
 function showTip(o){
-  if(sel===o&&!$('card').hidden)return;
+  if(sel===o&&!$('card').hidden){peeked=null;tip.hidden=true;mark();return}
   peeked=o;tip.style.setProperty('--c',col(o.lane));
   const ph=mk('div','ph',emo(o)),tx=mk('div','tx'),k=o.era?kids(o).length:0;
   tx.append(mk('small','',[span(o),o.region].filter(Boolean).join(' · ')),mk('strong','',emo(o)+' '+brief(o.name)));
@@ -196,6 +200,20 @@ $('zoom').value=String(zoom).replace('0.','.');
 $('zoom').onchange=e=>{const y=nowYear();zoom=+e.target.value;store.set('zoom',zoom);draw();keep(y)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){unpeek();close()}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&sel&&!$('card').hidden&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&!/INPUT|SELECT|IFRAME/.test(document.activeElement?.tagName))$('card').querySelectorAll('.nav button')[e.key==='ArrowLeft'?0:1]?.click()});
+// 제목뿐 아니라 색칠된 블록 어디에 올려도 미리보기를 띄운다
+let over=null;
+chart.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||drag)return;const o=OF.get(e.target.closest('.p,.t,.band'))||null;if(o===over)return;over=o;o?peek(o,e):unpeek()});
+chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&over)place(e.clientX,e.clientY)});
+chart.addEventListener('pointerleave',()=>{if(over){over=null;unpeek()}});
+// 칼럼 너비: 제목 줄의 경계를 끌면 양옆 두 칼럼이 너비를 주고받는다
+let drag=null,dragTick=0;
+const MINW=64,resize=(a,b,px)=>{const [wa,wb]=[a,b].map(i=>LW[i]),sum=wt(a)+wt(b),all=wa+wb;if(all<MINW*2)return;const n=Math.max(MINW,Math.min(all-MINW,px));UW={...UW,[a]:sum*n/all,[b]:sum*(1-n/all)};draw()};
+$('heads').addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();unpeek();drag={a:+g.dataset.a,b:+g.dataset.b,x:e.clientX,w:LW[+g.dataset.a],to:null};document.body.classList.add('drag')});
+addEventListener('pointermove',e=>{if(!drag)return;drag.to=drag.w+e.clientX-drag.x;if(!dragTick)dragTick=requestAnimationFrame(()=>{dragTick=0;if(drag?.to!=null)resize(drag.a,drag.b,drag.to)})});
+const drop=()=>{if(!drag)return;if(drag.to!=null){resize(drag.a,drag.b,drag.to);store.set('w',UW)}drag=null;document.body.classList.remove('drag')};
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+$('heads').addEventListener('dblclick',e=>{if(e.target.closest('.grip')){UW={};store.set('w',UW);draw()}});
+$('heads').addEventListener('keydown',e=>{const g=e.target.closest('.grip');if(!g||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();e.stopPropagation();const a=+g.dataset.a,b=+g.dataset.b;resize(a,b,LW[a]+(e.key==='ArrowLeft'?-20:20));store.set('w',UW);$('heads').querySelector(`.grip[data-a="${a}"]`)?.focus()});
 // 마우스가 가리키는 해를 가로줄로 보여준다
 const line=mk('div');line.id='line';line.append(mk('span'));
 const yearAt=y=>{let a=Y.a,b=Y.b;while(b-a>.05){const m=(a+b)/2;Y(m)<y?a=m:b=m}return Math.floor(a+.05)};

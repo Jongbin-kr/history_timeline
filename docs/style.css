@@ -93,3 +93,10 @@ footer{max-width:1360px;margin:auto;padding:20px 16px 90px;color:var(--soft);fon
 @media(max-width:640px){#lanes button{flex:1 0 14%}#lanes .sub{order:2;flex:1 0 22%}}
 .slim .t{padding:6px 4px;font-size:14px}.slim .t small{font-size:12px}
 .nar .t small{white-space:nowrap}
+.band{cursor:pointer}
+.band:hover{box-shadow:inset 0 0 0 2px var(--c)}
+#heads .l{position:relative}
+.grip{position:absolute;z-index:3;top:-5px;bottom:0;right:-9px;width:18px;cursor:col-resize;touch-action:none}
+.grip::after{content:"";position:absolute;left:8px;top:11px;bottom:6px;width:3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 30%,var(--bg))}
+.grip:hover::after,.grip:focus-visible::after,.drag .grip::after{background:var(--ink)}
+.drag,.drag *{cursor:col-resize!important;user-select:none;-webkit-user-select:none}
