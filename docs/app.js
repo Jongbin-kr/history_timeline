@@ -91,7 +91,11 @@ function dodge(list,box,x,w,floor,inside){
   return prev;
 }
 let UW=store.get('w',{})||{},LW={}; // 사용자가 바꾼 비율, 지금 그려진 너비(px)
-const wt=i=>+UW[i]>0?+UW[i]:W[i];
+// 항목이 들어갈 시대 블록. 시대보다 먼저 시작했거나 블록 제목에 가려질 항목은 블록 밖에 두어, 점이 늘 실제 연도에 찍히게 한다
+const home=o=>ALL.find(b=>b.era&&b.lane===o.lane&&o.eras.includes(b.key)&&Y(o.s)-Y(b.s)>=60);
+// 겹치는 블록과 블록 밖의 점이 함께 있는 칼럼은 기본 너비를 넓힌다
+const crowded=i=>{const m=ALL.filter(o=>o.lane===i),b=m.filter(o=>o.era);return m.some(o=>!o.era&&!home(o))&&b.some(x=>b.some(y=>x!==y&&x.s<=y.s&&(x.e??x.s+3)>y.s))};
+const wt=i=>+UW[i]>0?+UW[i]:crowded(i)?Math.max(W[i],1.7):W[i];
 function draw(){
   nodes=new Map();chart.replaceChildren();scale();
   const vis=shown(),total=chart.clientWidth,rail=total<560?42:56;
@@ -111,8 +115,8 @@ function draw(){
     const L=lanesEl[n],mine=ALL.filter(o=>o.lane===li),cwid=cw[n]-2;
     const isBand=o=>o.era;
     const bands=mine.filter(isBand).sort((a,b)=>a.s-b.s||(b.e??b.s)-(a.e??a.s));
-    const nest=cwid>=330||!mine.some(o=>!isBand(o)&&!bands.some(b=>b.era&&o.eras.includes(b.key)));
-    const inBand=o=>nest&&bands.find(b=>b.era&&o.eras.includes(b.key));
+    const nest=cwid>=330||!mine.some(o=>!isBand(o)&&!home(o));
+    const inBand=o=>nest?home(o):undefined;
     const pts=mine.filter(o=>!isBand(o)),free=pts.filter(o=>!inBand(o));
     const bw=!bands.length?0:free.length?cwid*.6:cwid;
     let cl=[],end=-Infinity;const flush=()=>{if(!cl.length)return;const cols=[];

@@ -108,3 +108,4 @@ footer{max-width:1360px;margin:auto;padding:20px 16px 90px;color:var(--soft);fon
 #ghost[hidden],#slot[hidden]{display:none}
 .dur{position:absolute;z-index:2;width:5px;border-radius:3px;background:color-mix(in srgb,var(--c) 45%,var(--bg));pointer-events:none}
 .band .dot,.band .stem,.band .dur{z-index:1}
+@media(max-width:640px){.lane>.p{padding-right:0}}
