@@ -73,29 +73,28 @@ function shown(){const m=maxLanes(chart.clientWidth);let l=on.filter(has);if(!l.
 const OF=new WeakMap(); // 화면 요소 → 항목
 function put(o,el){OF.set(el,o);el.onclick=()=>pick(o);el.onfocus=()=>{if(el.matches(':focus-visible')){const b=el.getBoundingClientRect();peek(o,{clientX:b.right,clientY:b.top},0)}};el.onblur=()=>unpeek();(nodes.get(o)||nodes.set(o,[]).get(o)).push(el);return el}
 
-function dodge(list,box,x,w,floor,inside){
-  let prev=floor;const ps=[];
-  list.sort((a,b)=>a.s-b.s).forEach(o=>{
-    const y=Math.max(Y(o.s)-(inside?box.y0:0),inside?floor+10:0),p=put(o,mk('button','p',lab(o)));
-    p.prepend(mk('small','',span(o)+by(o)));
-    p.style.cssText=`left:${x}px;width:${w}px`;box.el.append(p);
-    const top=Math.max(y-10,prev);p.style.top=top+'px';ps.push([p,top]);
+// 사건은 실제 연도에 점을 찍고, 가까운 것끼리 겹치면 옆 칸으로 옮긴다. 옆이 비어 있으면 글자를 넓게 편다
+function scatter(list,L,x,w,min,left){
+  const n=Math.max(1,Math.min(3,Math.floor(w/min))),cw=w/n,free=Array(n).fill(0),line=Array(n).fill(0),ps=[];
+  list.sort((a,b)=>a.s-b.s||(a.e??a.s)-(b.e??b.s)).forEach(o=>{
+    const y=Y(o.s),y2=o.e>o.s?y+Math.max(6,Y(o.e)-y):y,p=put(o,mk('button','p',lab(o)));
+    p.prepend(mk('small','',span(o)+by(o)));const dx=n===1?x-left(y-10,Math.max(y+60,y2)):0;p.style.width=cw-4+dx+'px';L.append(p);
+    const cost=c=>Math.max(0,free[c]-(y-10))+(line[c]>y?12:0);
+    let c=0;for(let i=1;i<n;i++)if(cost(i)<cost(c))c=i;
+    const top=Math.max(y-10,free[c]);free[c]=top+p.offsetHeight+4;line[c]=Math.max(line[c],y2);
+    ps.push({p,c,dx,y,y2,top,end:Math.max(free[c],y2)})});
+  ps.forEach(r=>{
+    const X=x+r.c*cw-r.dx,bot=r.top+r.p.offsetHeight;let sp=1;
+    while(r.c+sp<n&&!ps.some(k=>k.c===r.c+sp&&Math.min(k.top,k.y-4)<bot&&k.end>r.top))sp++;
+    r.p.style.cssText=`left:${X}px;top:${r.top}px;width:${cw*sp-4+r.dx}px`;
     // 여러 해 이어진 사건은 점 아래로 기간만큼 선을 긋는다
-    if(o.e>o.s){const u=mk('i','dur');u.style.cssText=`left:${x+2}px;top:${y}px;height:${Math.max(6,Y(o.e)-Y(o.s))}px`;box.el.append(u)}
-    const d=mk('i','dot');d.style.cssText=`left:${x}px;top:${y-4}px`;box.el.append(d);
-    if(top>y-6){const s=mk('i','stem');s.style.cssText=`left:${x+4}px;top:${y}px;height:${top-y+18}px`;box.el.append(s)}
-    prev=top+p.offsetHeight+4});
-  // 시대 블록 아래로 넘치면 빈 자리만큼 글자를 위로 당긴다
-  const up=inside&&ps.length?Math.min(prev-box.h,ps[0][1]-floor):0;
-  if(up>0){ps.forEach(([p,t])=>p.style.top=t-up+'px');prev-=up}
-  return prev;
+    if(r.y2>r.y){const u=mk('i','dur');u.style.cssText=`left:${X+2}px;top:${r.y}px;height:${r.y2-r.y}px`;L.append(u)}
+    const d=mk('i','dot');d.style.cssText=`left:${X}px;top:${r.y-4}px`;L.append(d);
+    if(r.top>r.y-6){const t=mk('i','stem');t.style.cssText=`left:${X+4}px;top:${r.y}px;height:${r.top-r.y+18}px`;L.append(t)}});
+  return Math.max(0,...ps.map(r=>r.end));
 }
 let UW=store.get('w',{})||{},LW={}; // 사용자가 바꾼 비율, 지금 그려진 너비(px)
-// 항목이 들어갈 시대 블록. 시대보다 먼저 시작했거나 블록 제목에 가려질 항목은 블록 밖에 두어, 점이 늘 실제 연도에 찍히게 한다
-const home=o=>ALL.find(b=>b.era&&b.lane===o.lane&&o.eras.includes(b.key)&&Y(o.s)-Y(b.s)>=60);
-// 겹치는 블록과 블록 밖의 점이 함께 있는 칼럼은 기본 너비를 넓힌다
-const crowded=i=>{const m=ALL.filter(o=>o.lane===i),b=m.filter(o=>o.era);return m.some(o=>!o.era&&!home(o))&&b.some(x=>b.some(y=>x!==y&&x.s<=y.s&&(x.e??x.s+3)>y.s))};
-const wt=i=>+UW[i]>0?+UW[i]:crowded(i)?Math.max(W[i],1.7):W[i];
+const wt=i=>+UW[i]>0?+UW[i]:W[i];
 function draw(){
   nodes=new Map();chart.replaceChildren();scale();
   const vis=shown(),total=chart.clientWidth,rail=total<560?42:56;
@@ -112,24 +111,17 @@ function draw(){
   for(let v=Y.a;v<=Y.b;){const st=steps.find(s=>s*Y.k(v)>=(total<560?70:58))||500;v=Math.ceil(v/st)*st;if(v>Y.b)break;
     if(Y(v)-last>30){const t=mk('div','tick'+(v%100===0?' big':''));t.style.top=Y(v)+'px';t.append(mk('span','',ylab(v)));chart.append(t);last=Y(v)}v+=st}
   vis.forEach((li,n)=>{
-    const L=lanesEl[n],mine=ALL.filter(o=>o.lane===li),cwid=cw[n]-2;
-    const isBand=o=>o.era;
-    const bands=mine.filter(isBand).sort((a,b)=>a.s-b.s||(b.e??b.s)-(a.e??a.s));
-    const nest=cwid>=330||!mine.some(o=>!isBand(o)&&!home(o));
-    const inBand=o=>nest?home(o):undefined;
-    const pts=mine.filter(o=>!isBand(o)),free=pts.filter(o=>!inBand(o));
-    const bw=!bands.length?0:free.length?cwid*.6:cwid;
-    let cl=[],end=-Infinity;const flush=()=>{if(!cl.length)return;const cols=[];
-      cl.forEach(r=>{let c=cols.findIndex(e=>e<=r.y0+.5);if(c<0){c=cols.length}cols[c]=r.y1;r.c=c});
-      cl.forEach(r=>{let sp=1;while(r.c+sp<cols.length&&!cl.some(k=>k!==r&&k.c===r.c+sp&&k.y0<r.y1&&k.y1>r.y0))sp++;band(r,cols.length,sp)});cl=[]};
-    const band=(r,k,sp)=>{const o=r.o,b=mk('div','band'+(o.e==null?' open':''));
-      const w=bw/k;b.style.cssText=`left:${r.c*w+2}px;width:${w*sp-4}px;top:${r.y0}px;height:${r.y1-r.y0-2}px`;OF.set(b,o);b.onclick=e=>{if(e.target===b)pick(o)};L.append(b);const thin=w*sp<70,slim=thin&&w*sp>=54&&brief(o.name).split(' ').every(v=>v.length<=3),nar=thin&&!slim;if(thin)b.classList.add(slim?'slim':'nar')
-      const t=put(o,mk('button','t',lab(o)));t.append(mk('small','',span(o)));b.append(t);if(nar)t.style.maxHeight=r.y1-r.y0-2+'px';
-      const ch=pts.filter(p=>inBand(p)===o);let need=t.offsetHeight;
-      if(ch.length)need=dodge(ch,{el:b,y0:r.y0,h:r.y1-r.y0-2},5,w*sp-10,need,true)-2;
-      if(need>r.y1-r.y0)b.style.height=need+'px';bottom=Math.max(bottom,r.y0+need)};
-    bands.forEach(o=>{const y0=Y(o.s),y1=Math.max(Y(o.e??o.s+3),y0+42);if(y0>=end-.5)flush();cl.push({o,y0,y1});end=Math.max(cl.length>1?end:-Infinity,y1)});flush();
-    if(free.length)bottom=Math.max(bottom,dodge(free,{el:L},bw+6,cwid-bw-10,0,false));
+    // 시대·사조는 왼쪽의 얇은 띠와 칼럼 전체의 옅은 배경으로, 사건은 그 위에 그린다
+    const L=lanesEl[n],mine=ALL.filter(o=>o.lane===li),cwid=cw[n]-2,small=total<560,rw=small?22:28;
+    const cols=[],rails=mine.filter(o=>o.era).sort((a,b)=>a.s-b.s||(b.e??b.s)-(a.e??a.s)).map(o=>{
+      const y0=Y(o.s),y1=Math.max(Y(o.e??o.s+3),y0+42);let c=cols.findIndex(e=>e<=y0+.5);if(c<0)c=cols.length;cols[c]=y1;
+      const wash=mk('div','wash');wash.style.cssText=`top:${y0}px;height:${y1-y0-2}px`;L.append(wash);return{o,y0,y1,c,wash}});
+    rails.forEach(({o,y0,y1,c,wash})=>{const b=mk('div','band'+(o.e==null?' open':''));b.wash=wash;
+      b.style.cssText=`left:${c*rw+2}px;width:${rw-3}px;top:${y0}px;height:${y1-y0-2}px`;OF.set(b,o);b.onclick=e=>{if(e.target===b)pick(o)};
+      const t=put(o,mk('button','t')),v=mk('span'),yr=mk('small','',span(o));v.append(...lab(o).split(/([가-힣]+)/).filter(Boolean).map(k=>/[가-힣]/.test(k)?mk('b','',k):k),yr);t.append(v);t.setAttribute('aria-label',o.name+' '+span(o));t.style.maxHeight=y1-y0-2+'px';
+      b.append(t);L.append(b);if(v.scrollHeight>v.clientHeight+1)yr.remove();bottom=Math.max(bottom,y1)});
+    const pad=small?5:9,x0=cols.length*rw+pad,left=(a,b)=>Math.max(0,...rails.filter(r=>r.y0<b&&r.y1>a).map(r=>r.c+1))*rw+pad,pts=mine.filter(o=>!o.era);
+    if(pts.length)bottom=Math.max(bottom,scatter(pts,L,x0,cwid-x0,small?80:112,left));
   });
   chart.style.height=bottom+30+'px';mark();now();
 }
@@ -139,7 +131,7 @@ function mark(){
   if(q){const s=q.toLowerCase();hit=new Set(ALL.filter(o=>[o.name,o.region,o.sum,o.kind,...o.eras].join(' ').toLowerCase().includes(s)))}
   else if(sel||peeked){const sel=peeked||SEL();hit=new Set([sel,...kids(sel),...ALL.filter(e=>e.era&&sel.eras.includes(e.key))])}
   chart.classList.toggle('dim',!!hit);
-  nodes.forEach((els,o)=>els.forEach(el=>{el.classList.toggle('on',!!hit?.has(o));el.classList.toggle('sel',o===sel);if(el.className.startsWith('t'))el.parentNode.classList.toggle('on',!!hit?.has(o)||!!hit&&kids(o).some(k=>hit.has(k)&&k.lane===o.lane))}));
+  nodes.forEach((els,o)=>els.forEach(el=>{el.classList.toggle('on',!!hit?.has(o));el.classList.toggle('sel',o===sel);if(el.className.startsWith('t')){const v=!!hit?.has(o)||!!hit&&kids(o).some(k=>hit.has(k)&&k.lane===o.lane);[el.parentNode,el.parentNode.wash].forEach(b=>b.classList.toggle('on',v))}}));
   return hit;
 }
 function go(o){

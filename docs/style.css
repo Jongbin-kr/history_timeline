@@ -109,3 +109,15 @@ footer{max-width:1360px;margin:auto;padding:20px 16px 90px;color:var(--soft);fon
 .dur{position:absolute;z-index:2;width:5px;border-radius:3px;background:color-mix(in srgb,var(--c) 45%,var(--bg));pointer-events:none}
 .band .dot,.band .stem,.band .dur{z-index:1}
 @media(max-width:640px){.lane>.p{padding-right:0}}
+
+/* 시대·사조: 얇은 띠 + 칼럼 전체의 옅은 배경 */
+.wash{position:absolute;left:0;right:0;z-index:0;background:color-mix(in srgb,var(--c) 11%,transparent);pointer-events:none}
+.band{background:color-mix(in srgb,var(--c) 38%,var(--bg))}
+.band .t{writing-mode:vertical-rl;width:100%;padding:7px 0;font-size:14px;line-height:1.3;overflow:hidden;display:flex;align-items:center;justify-content:flex-start}
+.band .t span{display:block;max-height:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.band .t b{font-weight:inherit;letter-spacing:-.2em}
+.band .t small{display:inline;letter-spacing:0;margin-inline-start:6px;font-size:12px}
+.lane>.p{background:none}
+.dim .wash:not(.on){background:color-mix(in srgb,var(--c) 4%,transparent)}
+.dim .wash.on{background:color-mix(in srgb,var(--c) 18%,transparent)}
+@media(max-width:640px){.band .t{font-size:13px;padding:5px 0}}
