@@ -26,6 +26,8 @@ const emo=o=>(PICK.find(([k])=>o.name.includes(k))||rule(o))[+PICK.some(([k])=>o
 const lab=o=>(o.era?emo(o)+' ':'')+brief(o.name);
 // 클래식 작품의 작곡가. 제목에 이미 있으면 되풀이하지 않는다
 const by=o=>o.by&&!o.name.includes(o.by)?' · '+o.by:'';
+// 연도 옆에 쓰는 나라. 맨 앞 지역만 쓰고, 한국사 칼럼이거나 제목·작곡가로 알 수 있으면 뺀다
+const land=o=>{const c=split(o.region)[0];return c&&!/^(세계|기타)$/.test(c)&&o.lane!==0&&!o.name.includes(c)&&!o.by?' · '+c:''};
 const urls=o=>String(o.url||'').split(/\s+/).filter(u=>/^https:\/\//.test(u));
 const ytId=u=>{try{const x=new URL(u),h=x.hostname.replace(/^(www|m|music)\./,'');const id=h==='youtu.be'?x.pathname.slice(1).split('/')[0]:h==='youtube.com'?(x.searchParams.get('v')||(x.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)||[])[1]):'';return /^[\w-]{11}$/.test(id||'')?id:null}catch{return null}};
 const video=o=>urls(o).map(ytId).find(Boolean);
@@ -75,14 +77,19 @@ function put(o,el){OF.set(el,o);el.onclick=()=>pick(o);el.onfocus=()=>{if(el.mat
 
 // 사건은 실제 연도에 점을 찍고, 가까운 것끼리 겹치면 옆 칸으로 옮긴다. 옆이 비어 있으면 글자를 넓게 편다
 function scatter(list,L,x,w,min,left){
-  const n=Math.max(1,Math.min(3,Math.floor(w/min))),cw=w/n,free=Array(n).fill(0),line=Array(n).fill(0),ps=[];
-  list.sort((a,b)=>a.s-b.s||(a.e??a.s)-(b.e??b.s)).forEach(o=>{
-    const y=Y(o.s),y2=o.e>o.s?y+Math.max(6,Y(o.e)-y):y,p=put(o,mk('button','p',lab(o)));
-    p.prepend(mk('small','',span(o)+by(o)));const dx=n===1?x-left(y-10,Math.max(y+60,y2)):0;p.style.width=cw-4+dx+'px';L.append(p);
-    const cost=c=>Math.max(0,free[c]-(y-10))+(line[c]>y?12:0);
-    let c=0;for(let i=1;i<n;i++)if(cost(i)<cost(c))c=i;
-    const top=Math.max(y-10,free[c]);free[c]=top+p.offsetHeight+4;line[c]=Math.max(line[c],y2);
-    ps.push({p,c,dx,y,y2,top,end:Math.max(free[c],y2)})});
+  const n=Math.max(1,Math.min(3,Math.floor(w/min))),cw=w/n;let ps=[];
+  const all=list.sort((a,b)=>a.s-b.s||(a.e??a.s)-(b.e??b.s)).map(o=>{
+    const y=Y(o.s),y2=o.e>o.s?y+Math.max(6,Y(o.e)-y):y,p=put(o,mk('button','p',lab(o))),yr=mk('small','',span(o)),tag=by(o)||land(o);
+    if(tag)yr.append(' · ',mk('span','',tag.slice(3)));p.prepend(yr);L.append(p);
+    return{p,y,y2,dx:n===1?x-left(y-10,Math.max(y+60,y2)):0}});
+  // 글자가 이어 붙는 항목끼리는 왼쪽 끝을 맞춘다. 안 맞추면 점이 앞 항목의 글자를 가린다
+  for(let again=true;again;){again=false;const free=Array(n).fill(0),line=Array(n).fill(0);
+    ps=all.map(({p,y,y2,dx})=>{p.style.width=cw-4+dx+'px';
+      const cost=c=>Math.max(0,free[c]-(y-10))+(line[c]>y?12:0);
+      let c=0;for(let i=1;i<n;i++)if(cost(i)<cost(c))c=i;
+      const top=Math.max(y-10,free[c]);free[c]=top+p.offsetHeight+4;line[c]=Math.max(line[c],y2);
+      return{p,c,dx,y,y2,top,end:Math.max(free[c],y2)}});
+    if(n===1)ps.forEach((r,i)=>{if(i&&r.top>r.y-10&&all[i].dx!==all[i-1].dx){all[i].dx=all[i-1].dx=Math.min(all[i].dx,all[i-1].dx);again=true}})}
   ps.forEach(r=>{
     const X=x+r.c*cw-r.dx,bot=r.top+r.p.offsetHeight;let sp=1;
     while(r.c+sp<n&&!ps.some(k=>k.c===r.c+sp&&Math.min(k.top,k.y-4)<bot&&k.end>r.top))sp++;
