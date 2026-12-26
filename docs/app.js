@@ -174,7 +174,7 @@ function draw(){
       const wash=mk('div','wash');wash.style.cssText=`top:${y0}px;height:${y1-y0-2}px`;L.append(wash);return{o,y0,y1,c,wash}});
     rails.forEach(({o,y0,y1,c,wash})=>{const b=mk('div','band'+(o.e==null?' open':''));b.wash=wash;
       b.style.cssText=`left:${c*rw+2}px;width:${rw-3}px;top:${y0}px;height:${y1-y0-2}px`;POS.set(o,{x:L.offsetLeft+L.clientLeft+c*rw+2+(rw-3)/2,y:y0,y1});OF.set(b,o);b.onclick=e=>{if(e.target===b)pick(o)};
-      const t=put(o,mk('button','t')),v=mk('span'),yr=mk('small','',span(o));v.append(...lab(o).split(/([가-힣]+)/).filter(Boolean).map(k=>/[가-힣]/.test(k)?mk('b','',k):k),yr);t.append(v);t.setAttribute('aria-label',o.name+' '+span(o));t.style.maxHeight=y1-y0-2+'px';
+      const t=put(o,mk('button','t')),v=mk('span'),yr=mk('small','',span(o));v.append(mk('i','',emo(o)),...lab(o).slice(emo(o).length+1).split(/([가-힣]+)/).filter(Boolean).map(k=>/[가-힣]/.test(k)?mk('b','',k):k),yr);t.append(v);t.setAttribute('aria-label',o.name+' '+span(o));t.style.maxHeight=y1-y0-2+'px';
       b.append(t);L.append(b);if(v.scrollHeight>v.clientHeight+1)yr.remove();bottom=Math.max(bottom,y1)});
     const pad=small?5:9,pts=mine.filter(o=>!o.era);
     const left=(a,b)=>Math.max(0,...rails.filter(r=>r.y0<b&&r.y1>a).map(r=>r.c+1))*rw+pad;
