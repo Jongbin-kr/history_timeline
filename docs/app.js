@@ -1,7 +1,7 @@
 {
 const CFG=window.TIMELINE_CONFIG||{},SNAP=window.TIMELINE_SNAPSHOT;
 // 세로줄 9개와, 그것을 묶는 분야 6개. 음악만 안에서 네 줄로 나뉜다.
-const LANES=['한국사','세계사','클래식','락','전자음악','기타 음악','영화','사상','기타'],W=[1.9,2.35,1.55,1.65,1.1,1.1,1.1,1.1,1.1];
+const LANES=['한국사','세계사','클래식','락','전자음악','기타 음악','영화','사상','기타'],W=[1.9,2.35,1.5,1.85,1.1,1.1,1.1,1.1,1.1];
 const GROUPS=[['🇰🇷','한국사',[0]],['🌍','세계사',[1]],['🎵','음악',[2,3,4,5]],['🎬','영화',[6]],['💡','사상',[7]],['🎨','기타',[8]]];
 const G=[0,1,2,2,2,2,3,4,5],col=i=>`var(--k${G[i]})`;
 const $=i=>document.getElementById(i),chart=$('chart');
@@ -23,11 +23,11 @@ const rule=o=>(o.sub&&EM.detail.find(r=>r[2].test(o.sub)))||EM.detail.find(r=>r[
 const PICK=Object.entries(EM.pick);
 const emo=o=>(PICK.find(([k])=>o.name.includes(k))||rule(o))[+PICK.some(([k])=>o.name.includes(k))];
 // 이모지는 시대·사조에만 붙인다. 개별 사건과 작품은 이름만 쓴다
-const lab=o=>(o.era?emo(o)+' ':'')+brief(o.name);
-// 클래식 작품의 작곡가
-const by=o=>o.by?' · '+o.by:'';
-// 연도 옆에 쓰는 나라. 맨 앞 지역만 쓰고, 한국사 칼럼이거나 제목으로 알 수 있으면 뺀다
-const land=o=>{const c=split(o.region)[0];return c&&!/^(세계|기타)$/.test(c)&&o.lane!==0&&!o.name.includes(c)?' · '+c:''};
+// 클래식 작품은 작곡가를 제목 앞에 붙인다. 제목이 작곡가 이름으로 시작하면 한 번만 쓴다
+const title=o=>o.by?o.by+', '+(o.name.startsWith(o.by+' ')?o.name.slice(o.by.length+1):o.name):o.name;
+const lab=o=>(o.era?emo(o)+' ':'')+brief(title(o));
+// 연도 옆에 쓰는 지역. 맨 앞 지역만 쓴다. 모두 한국인 한국사 칼럼에서는 뺀다
+const land=o=>{const c=split(o.region)[0];return c&&c!=='기타'&&o.lane!==0?' · '+c:''};
 const urls=o=>String(o.url||'').split(/\s+/).filter(u=>/^https:\/\//.test(u));
 const ytId=u=>{try{const x=new URL(u),h=x.hostname.replace(/^(www|m|music)\./,'');const id=h==='youtu.be'?x.pathname.slice(1).split('/')[0]:h==='youtube.com'?(x.searchParams.get('v')||(x.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)||[])[1]):'';return /^[\w-]{11}$/.test(id||'')?id:null}catch{return null}};
 const video=o=>urls(o).map(ytId).find(Boolean);
@@ -79,18 +79,20 @@ function put(o,el){OF.set(el,o);el.onclick=()=>pick(o);el.onfocus=()=>{if(el.mat
 function scatter(list,L,right,left){
   const T=[],B=[],D=[],done=[],G=12; // 글자, 기간 선, 점과 세로선이 차지한 자리
   const hit=(a,l)=>l.filter(b=>a[0]<b[1]&&b[0]<a[1]&&a[2]<b[3]&&b[2]<a[3]);
-  list.sort((a,b)=>a.s-b.s||(a.e??a.s)-(b.e??b.s)).forEach(o=>{
-    const y=Y(o.s),y2=o.e>o.s?y+Math.max(6,Y(o.e)-y):y,p=put(o,mk('button','p',lab(o))),yr=mk('small','',span(o)),tags=[by(o),land(o)].filter(Boolean);
-    tags.forEach(t=>yr.append(' · ',mk('span','',t.slice(3))));p.prepend(yr);L.append(p);
+  list.sort((a,b)=>a.s-b.s||(a.e??a.s)-(b.e??b.s)).forEach((o,i)=>{
+    const y=Y(o.s),y2=o.e>o.s?y+Math.max(6,Y(o.e)-y):y,p=put(o,mk('button','p',lab(o))),yr=mk('small','',span(o)),tag=land(o);
+    if(tag)yr.append(' · ',mk('span','',tag.slice(3)));p.prepend(yr);L.append(p);
     const size=w=>{p.style.width=typeof w==='number'?w+'px':w;return[Math.ceil(p.getBoundingClientRect().width),p.offsetHeight]};
-    const x0=left(y-10,Math.max(y+60,y2)),room=right-x0,full=size('max-content')[0]+1,least=Math.max(56,size('min-content')[0]+1);
-    const cap=Math.min(full,room>=150?Math.max(least,room/2):room),widths=[...new Set([cap,Math.min(cap,least)])];
+    const x0=left(y-10,Math.max(y+60,y2)),room=right-x0,full=size('max-content')[0]+1,least=Math.max(74,size('min-content')[0]+1);
+    // 다음 항목이 글자에 닿을 만큼 가까울 때만 자리를 반으로 나눈다
+    const next=list[i+1],near=next&&Y(next.s)-y<size(Math.min(full,room))[1]+1;
+    const cap=Math.min(full,near&&room>=150?Math.max(least,room/2):room),widths=[...new Set([cap,Math.min(cap,Math.max(least,room/2)),Math.min(cap,least)])];
     // 점 주변(세로선 포함)은 남의 글자를, 글자는 남의 글자와 선을 피한다
     const bad=(x,w,h,top,strict)=>[...hit([x+G,x+w,top,top+h],[...T,...B,...D]),...hit([x-1,x+G-2,y-5,Math.max(y2,top>y-6?top+18:y+5)],strict?[...T,...B]:T)];
     const xs=[...new Set([x0,...done.filter(d=>d.x>=x0).map(d=>d.x),...[...T,...B].filter(b=>b[1]>x0&&b[3]>y-14&&b[2]<y+90).map(b=>b[1]+5)])].filter(x=>x>=x0).sort((a,b)=>a-b);
     let best=null;
     for(const w of widths){const h=size(w)[1],x=xs.find(x=>x+w<=right+.5&&!bad(x,w,h,y-10,true).length);if(x!=null){best={x,w,h,top:y-10};break}}
-    if(!best)for(const x of new Set([...xs,...done.map(d=>d.x)])){const w=Math.min(cap,right-x);if(w<Math.min(least,room)-.5)continue;const h=size(w)[1];let top=y-10,ok=false;
+    if(!best)for(const x of new Set([...xs,...done.map(d=>d.x)]))for(const v of widths){const w=Math.min(v,right-x);if(w<Math.min(least,room)-.5)continue;const h=size(w)[1];let top=y-10,ok=false;
       for(let k=0;k<40;k++){const b=bad(x,w,h,top,false);if(!b.length){ok=true;break}const n=Math.max(...b.map(v=>v[3]))+.5;if(n<=top)break;top=n}
       if(ok&&x>=left(y-10,top+h-2)&&(!best||top<best.top-1))best={x,w,h,top}}
     if(!best){const w=Math.min(cap,room);best={x:x0,w,h:size(w)[1],top:Math.max(y-10,...T.map(b=>b[3]))}}
@@ -171,7 +173,7 @@ function showTip(o){
   if(k)tx.append(mk('em','',`담긴 항목 ${k}개`));
   tip.replaceChildren(ph,tx);tip.hidden=false;place(px,py);photo(ph,o);mark();
 }
-function row(o){const b=mk('button','go');b.style.setProperty('--c',col(o.lane));b.append(mk('i'),mk('b','',span(o)),mk('span','',lab(o)+by(o)));b.onclick=()=>go(o);return b}
+function row(o){const b=mk('button','go');b.style.setProperty('--c',col(o.lane));b.append(mk('i'),mk('b','',span(o)),mk('span','',lab(o)));b.onclick=()=>go(o);return b}
 function link(u,t){const a=mk('a','',t);a.href=u;a.target='_blank';a.rel='noopener';return a}
 function pick(o){
   clearTimeout(ptimer);peeked=null;tip.hidden=true;
@@ -179,7 +181,7 @@ function pick(o){
   sel=o;const c=$('card');c.style.setProperty('--c',col(o.lane));c.replaceChildren();
   const x=mk('button','','×');x.id='x';x.setAttribute('aria-label','닫기');x.onclick=close;
   const ph=mk('div','ph big',o.era?emo(o):'');photo(ph,o);
-  c.append(x,ph,mk('h2','',(o.era?emo(o)+' ':'')+o.name),mk('p','m',[span(o),o.kind,o.region].filter(Boolean).join(' · ')));
+  c.append(x,ph,mk('h2','',(o.era?emo(o)+' ':'')+title(o)),mk('p','m',[span(o),o.kind,o.region].filter(Boolean).join(' · ')));
   if(o.sum)c.append(mk('p','',o.sum));
   const vid=video(o);
   if(vid){ph.classList.add('vid');ph.tabIndex=0;ph.setAttribute('role','button');ph.setAttribute('aria-label','영상 재생');
