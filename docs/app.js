@@ -72,14 +72,27 @@ const linked=o=>LINKS.filter(l=>l.a===o||l.b===o).map(l=>({o:l.a===o?l.b:l.a,why
 function wires(){
   $('wires')?.remove();chart.classList.remove('wired');LINKS.forEach(l=>l.el=null);
   const b=$('link');b.setAttribute('aria-pressed',lines&&LINKS.length>0);b.disabled=!LINKS.length;b.title=LINKS.length?'서로 연결된 항목을 점선으로 잇기':'아직 연결이 없어요. 시트의 "관련 항목"에 적으면 나타납니다.';
-  if(!lines||!LINKS.length)return;
+  if(!LINKS.length)return;
   const N='http://www.w3.org/2000/svg',v=document.createElementNS(N,'svg');v.id='wires';v.setAttribute('aria-hidden','true');
   LINKS.forEach(l=>{const a=POS.get(l.a),b=POS.get(l.b);if(!a||!b)return;
     const at=(p,t)=>p.y1==null?p.y:Math.max(p.y+8,Math.min(p.y1-10,t.y)),y=at(a,b),z=at(b,a),d=z-y,near=Math.abs(a.x-b.x)<24;
     const bow=near?Math.min(70,18+Math.abs(d)*.12):0,e=document.createElementNS(N,'path');
     e.setAttribute('d',near?`M${a.x} ${y}C${a.x+bow} ${y+d*.25} ${b.x+bow} ${z-d*.25} ${b.x} ${z}`:Math.abs(d)<30?`M${a.x} ${y}Q${(a.x+b.x)/2} ${Math.min(y,z)-22} ${b.x} ${z}`:`M${a.x} ${y}C${a.x} ${y+d*.55} ${b.x} ${z-d*.55} ${b.x} ${z}`);
     v.append(e);l.el=e});
-  chart.append(v);chart.classList.add('wired');
+  chart.append(v);chart.classList.toggle('wired',lines);
+}
+// 마우스를 올리거나 누른 항목의 선 위에 이유를 적는다. 화면 안에서 다른 글자와 겹치지 않는 자리를 고른다
+function captions(){
+  chart.querySelectorAll('.cap').forEach(e=>e.remove());const me=q?null:peeked||sel;if(!me)return;
+  const c=chart.getBoundingClientRect(),top=$('bar').getBoundingClientRect().bottom+4,box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right+3&&b.left<a.right+3&&a.top<b.bottom+2&&b.top<a.bottom+2;
+  const hard=[tip,$('card')].filter(e=>!e.hidden).map(box),text=[...chart.querySelectorAll('.p.on')].map(box),rest=[...chart.querySelectorAll('.p:not(.on),.band')].map(box);
+  LINKS.filter(l=>l.el&&l.why&&(l.a===me||l.b===me)).forEach(l=>{
+    const e=mk('div','cap',l.why.replace(/^[(（]\s*|\s*[)）]$/g,'')),n=l.el.getTotalLength();chart.append(e);const w=e.offsetWidth,h=e.offsetHeight;let best=null;
+    for(let k=0;k<=36;k++){const t=.5+(k%2?1:-1)*Math.ceil(k/2)*.025,p=l.el.getPointAtLength(n*t),x=Math.max(0,Math.min(c.width-w,p.x-w/2)),y=p.y-h/2,b={left:c.left+x,right:c.left+x+w,top:c.top+y,bottom:c.top+y+h};
+      if(b.top<top||b.bottom>innerHeight-4||hard.some(o=>hit(b,o)))continue;
+      const bad=text.filter(o=>hit(b,o)).length*10+rest.filter(o=>hit(b,o)).length+k*.02;if(!best||bad<best.bad)best={x,y,b,bad}}
+    if(!best||best.bad>=10)return e.remove();
+    e.style.left=best.x+'px';e.style.top=best.y+'px';hard.push(best.b)});
 }
 const kids=o=>ALL.filter(i=>i.eras.includes(o.key));
 function scale(){
@@ -173,6 +186,7 @@ function mark(){
   chart.classList.toggle('dim',!!hit);const me=q?null:peeked||sel;
   LINKS.forEach(l=>l.el?.classList.toggle('hot',!!me&&(l.a===me||l.b===me)));
   nodes.forEach((els,o)=>els.forEach(el=>{el.classList.toggle('on',!!hit?.has(o));el.classList.toggle('sel',o===sel);if(el.className.startsWith('t')){const v=!!hit?.has(o)||!!hit&&kids(o).some(k=>hit.has(k)&&k.lane===o.lane);[el.parentNode,el.parentNode.wash].forEach(b=>b.classList.toggle('on',v))}}));
+  captions();
   return hit;
 }
 function go(o){
@@ -295,7 +309,7 @@ const yearAt=y=>{let a=Y.a,b=Y.b;while(b-a>.05){const m=(a+b)/2;Y(m)<y?a=m:b=m}r
 chart.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const y=e.clientY-chart.getBoundingClientRect().top;if(!line.isConnected)chart.append(line);line.style.top=y+'px';line.firstChild.textContent=ylab(yearAt(y));line.hidden=false});
 chart.addEventListener('pointerleave',()=>{line.hidden=true});
 addEventListener('scroll',()=>{line.hidden=true;if(peeked)unpeek()},{passive:true});
-let tk=0;addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(()=>{tk=0;now()})},{passive:true});
+let tk=0;addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(()=>{tk=0;now();if(sel)captions()})},{passive:true});
 boot(SNAP);say(SNAP.savedAt+'에 저장한 내용');
 const barRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--top',$('bar').offsetHeight+'px'));barRO.observe($('bar'));
 let lastW=chart.clientWidth;const chRO=new ResizeObserver(()=>{const w=chart.clientWidth;if(Math.abs(w-lastW)>1){const y=nowYear();lastW=w;draw();keep(y)}});chRO.observe(chart);

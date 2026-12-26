@@ -126,10 +126,12 @@ footer{max-width:1360px;margin:auto;padding:20px 16px 90px;color:var(--soft);fon
 #wires{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
 #wires path{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 5;opacity:.42}
 .dim #wires path{opacity:.1}
-.dim #wires path.hot{opacity:1;stroke-width:2}
+.cap{position:absolute;z-index:3;width:max-content;max-width:190px;padding:1px 7px;background:var(--bg);border:1px solid var(--ink);border-radius:4px;font-size:12px;line-height:1.4;pointer-events:none}
+#chart:not(.wired) #wires path{opacity:0}
+#chart.dim #wires path.hot{opacity:1;stroke-width:2}
 #link{display:flex;align-items:center;gap:7px;color:var(--soft);white-space:nowrap}
 #link[aria-pressed=true]{color:var(--ink);border-color:var(--ink);font-weight:500}
 #link:disabled{opacity:.5;cursor:default}
-.wired .p:not(.sel){text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 2px var(--bg),0 0 2px var(--bg)}
+.wired .p:not(.sel),.dim .p:not(.sel){text-shadow:0 0 3px var(--bg),0 0 3px var(--bg),0 0 2px var(--bg),0 0 2px var(--bg)}
 .go em{font-style:normal;color:var(--soft)}
 @media(max-width:640px){#link span{display:none}#link{padding:0 9px}#q{flex-basis:70px}.tools select{padding:0 6px}}
