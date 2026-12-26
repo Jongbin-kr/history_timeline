@@ -40,7 +40,7 @@ function pic(o){
   const p=id?Promise.resolve({src:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,yt:id}):
     w?fetch(wiki(w)).then(r=>r.ok?r.json():null).then(d=>d?.thumbnail?.source?{src:d.thumbnail.source,page:w}:base).catch(()=>base):Promise.resolve(base);
   PIC.set(o,p);return p}
-let ALL=[],HIDE=[],on=store.get('lanes2',null),zoom=+store.get('zoom',1),sel=null,q='',Y=v=>v,nodes=new Map();
+let ALL=[],HIDE=[],LINKS=[],POS=new Map(),lines=store.get('lines',true),on=store.get('lanes2',null),zoom=+store.get('zoom',1),sel=null,q='',Y=v=>v,nodes=new Map();
 if(!Array.isArray(on)||!on.length)on=[8,7,6,5,4,3,0,2,1]; // 화면이 좁으면 뒤쪽부터 보여준다
 
 function parse(raw){
@@ -53,11 +53,33 @@ function parse(raw){
   const raws=rows(raw.items);
   // 시대·사조의 분야는 "음악(락)"처럼 괄호 안에 장르를 적는다. "음악"만 적혀 있으면 이름으로 짐작한다.
   const field=v=>{const m=String(v).match(/^(.*?)\s*[(（]\s*(.*?)\s*[)）]?\s*$/);return m?[m[1].trim(),m[2]]:[String(v).trim(),'']};
-  const eras=rows(raw.eras).filter(r=>r['이름']&&num(r['시작연도'])!=null).map(r=>({era:true,key:r['이름'],name:clean(r['이름']),kind:[r['구분'],r['분야']].filter(Boolean).join(' · '),type:field(r['분야'])[0],sub:field(r['분야'])[1],s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(...field(r['분야']),clean(r['이름']),r['지역'],raws.filter(i=>i['유형']==='음악'&&split(i['시대·사조']).includes(r['이름'])).map(i=>genre(i['세부유형'],i['제목'])).filter(v=>v!=null)),region:r['지역'],sum:r['핵심 특징'],note:r['상세노트'],url:r['URL'],eras:[]}));
+  const eras=rows(raw.eras).filter(r=>r['이름']&&num(r['시작연도'])!=null).map(r=>({era:true,key:r['이름'],name:clean(r['이름']),kind:[r['구분'],r['분야']].filter(Boolean).join(' · '),type:field(r['분야'])[0],sub:field(r['분야'])[1],s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(...field(r['분야']),clean(r['이름']),r['지역'],raws.filter(i=>i['유형']==='음악'&&split(i['시대·사조']).includes(r['이름'])).map(i=>genre(i['세부유형'],i['제목'])).filter(v=>v!=null)),region:r['지역'],sum:r['핵심 특징'],rel:r['관련 항목'],note:r['상세노트'],url:r['URL'],eras:[]}));
   const items=raws.filter(r=>r['제목']&&num(r['시작연도'])!=null).map(r=>({key:r['제목'],name:clean(r['제목']),type:r['유형'],sub:r['세부유형'],kind:[r['유형'],r['세부유형']].filter(Boolean).join(' · '),s:num(r['시작연도']),e:num(r['종료연도']),lane:lane(r['유형'],r['세부유형'],clean(r['제목']),r['지역'],split(r['시대·사조']).map(k=>eras.find(e=>e.key===k)?.lane).filter(v=>v!=null)),region:r['지역'],sum:r['요약'],by:(String(r['요약']).match(/^\s*작곡가\s*:\s*([^·]+)/)||[])[1]?.trim(),rel:r['관련 항목'],note:r['상세노트'],url:r['URL'],eras:split(r['시대·사조'])}));
   HIDE=eras.filter(e=>/개관/.test(e.name));
   ALL=[...eras.filter(e=>!HIDE.includes(e)),...items];
   if(!ALL.length)throw Error('empty');
+  // 관련 항목: "제목 (이유); 제목 (이유)". 한쪽에만 적어도 양쪽을 잇는다. 이모지, (~1945), 영어 병기는 빼고 적어도 찾는다
+  const plain=t=>t.replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200D]/gu,'').replace(/\s+/g,' ').trim();
+  const names=ALL.flatMap(o=>[...new Set([plain(o.key),o.name,brief(o.name)])].map(n=>[n,o])).sort((a,b)=>b[0].length-a[0].length);
+  LINKS=[];
+  ALL.forEach(o=>{o.lost=[];String(o.rel||'').split(';').map(plain).filter(Boolean).forEach(t=>{
+    const f=names.find(([n,a])=>a!==o&&t.startsWith(n)&&/^\s*($|[(（])/.test(t.slice(n.length)));
+    if(!f)return o.lost.push(t);
+    if(!LINKS.some(l=>l.a===f[1]&&l.b===o||l.a===o&&l.b===f[1]))LINKS.push({a:f[1],b:o,why:t.slice(f[0].length).trim()})})});
+}
+const linked=o=>LINKS.filter(l=>l.a===o||l.b===o).map(l=>({o:l.a===o?l.b:l.a,why:l.why})).sort((a,b)=>a.o.s-b.o.s);
+// 연결선: 보이는 칼럼에 있는 항목끼리 점선으로 잇는다. 시대·사조는 띠에서 상대와 가장 가까운 높이에 잇는다
+function wires(){
+  $('wires')?.remove();chart.classList.remove('wired');LINKS.forEach(l=>l.el=null);
+  const b=$('link');b.setAttribute('aria-pressed',lines&&LINKS.length>0);b.disabled=!LINKS.length;b.title=LINKS.length?'서로 연결된 항목을 점선으로 잇기':'아직 연결이 없어요. 시트의 "관련 항목"에 적으면 나타납니다.';
+  if(!lines||!LINKS.length)return;
+  const N='http://www.w3.org/2000/svg',v=document.createElementNS(N,'svg');v.id='wires';v.setAttribute('aria-hidden','true');
+  LINKS.forEach(l=>{const a=POS.get(l.a),b=POS.get(l.b);if(!a||!b)return;
+    const at=(p,t)=>p.y1==null?p.y:Math.max(p.y+8,Math.min(p.y1-10,t.y)),y=at(a,b),z=at(b,a),d=z-y,near=Math.abs(a.x-b.x)<24;
+    const bow=near?Math.min(70,18+Math.abs(d)*.12):0,e=document.createElementNS(N,'path');
+    e.setAttribute('d',near?`M${a.x} ${y}C${a.x+bow} ${y+d*.25} ${b.x+bow} ${z-d*.25} ${b.x} ${z}`:Math.abs(d)<30?`M${a.x} ${y}Q${(a.x+b.x)/2} ${Math.min(y,z)-22} ${b.x} ${z}`:`M${a.x} ${y}C${a.x} ${y+d*.55} ${b.x} ${z-d*.55} ${b.x} ${z}`);
+    v.append(e);l.el=e});
+  chart.append(v);chart.classList.add('wired');
 }
 const kids=o=>ALL.filter(i=>i.eras.includes(o.key));
 function scale(){
@@ -98,7 +120,7 @@ function scatter(list,L,right,left){
     if(!best){const w=Math.min(cap,room);best={x:x0,w,h:size(w)[1],top:Math.max(y-10,...T.map(b=>b[3]))}}
     const {x,w,h,top}=best;T.push([x+G,x+w,top,top+h+1]);if(y2>y)B.push([x-1,x+9,y,y2]);D.push([x-1,x+G-2,y-5,top>y-6?top+18:y+5]);
     done.push({o,p,x,w,h,top,y,y2})});
-  done.forEach(r=>{
+  done.forEach(r=>{POS.set(r.o,{x:L.offsetLeft+L.clientLeft+r.x+4.5,y:r.y});
     // 오른쪽이 비어 있으면 글자를 넓게 편다
     const lim=Math.min(right,...[...T,...B,...D].filter((b,k)=>b[0]>r.x+r.w-1&&b[2]<r.top+r.h&&b[3]>r.top).map(b=>b[0]-3));
     r.p.style.cssText=`left:${r.x}px;top:${r.top}px;width:${Math.max(r.w,Math.min(lim-r.x,240))}px`;
@@ -113,7 +135,7 @@ let UW=store.get('w',{})||{},LW={}; // 사용자가 바꾼 비율, 지금 그려
 // 사건 없이 시대만 있는 칼럼은 좁게 둔다
 const wt=i=>+UW[i]>0?+UW[i]:ALL.some(o=>o.lane===i&&!o.era)?W[i]:.98;
 function draw(){
-  nodes=new Map();chart.replaceChildren();scale();
+  nodes=new Map();POS=new Map();chart.replaceChildren();scale();
   const vis=shown(),total=chart.clientWidth,rail=total<560?42:56;
   const sum=vis.reduce((a,i)=>a+wt(i),0),cw=vis.map(i=>(total-rail)*wt(i)/sum);LW=Object.fromEntries(vis.map((i,n)=>[i,cw[n]]));
   $('heads').style.gridTemplateColumns=rail+'px '+cw.map(v=>v+'px').join(' ');
@@ -134,21 +156,22 @@ function draw(){
       const y0=Y(o.s),y1=Math.max(Y(o.e??o.s+3),y0+42);let c=cols.findIndex(e=>e<=y0+.5);if(c<0)c=cols.length;cols[c]=y1;
       const wash=mk('div','wash');wash.style.cssText=`top:${y0}px;height:${y1-y0-2}px`;L.append(wash);return{o,y0,y1,c,wash}});
     rails.forEach(({o,y0,y1,c,wash})=>{const b=mk('div','band'+(o.e==null?' open':''));b.wash=wash;
-      b.style.cssText=`left:${c*rw+2}px;width:${rw-3}px;top:${y0}px;height:${y1-y0-2}px`;OF.set(b,o);b.onclick=e=>{if(e.target===b)pick(o)};
+      b.style.cssText=`left:${c*rw+2}px;width:${rw-3}px;top:${y0}px;height:${y1-y0-2}px`;POS.set(o,{x:L.offsetLeft+L.clientLeft+c*rw+2+(rw-3)/2,y:y0,y1});OF.set(b,o);b.onclick=e=>{if(e.target===b)pick(o)};
       const t=put(o,mk('button','t')),v=mk('span'),yr=mk('small','',span(o));v.append(...lab(o).split(/([가-힣]+)/).filter(Boolean).map(k=>/[가-힣]/.test(k)?mk('b','',k):k),yr);t.append(v);t.setAttribute('aria-label',o.name+' '+span(o));t.style.maxHeight=y1-y0-2+'px';
       b.append(t);L.append(b);if(v.scrollHeight>v.clientHeight+1)yr.remove();bottom=Math.max(bottom,y1)});
     const pad=small?5:9,pts=mine.filter(o=>!o.era);
     const left=(a,b)=>Math.max(0,...rails.filter(r=>r.y0<b&&r.y1>a).map(r=>r.c+1))*rw+pad;
     if(pts.length)bottom=Math.max(bottom,scatter(pts,L,cwid-1,left));
   });
-  chart.style.height=bottom+30+'px';mark();now();
+  chart.style.height=bottom+30+'px';wires();mark();now();
 }
 const SEL=()=>sel;
 function mark(){
   let hit=null;
   if(q){const s=q.toLowerCase();hit=new Set(ALL.filter(o=>[o.name,o.region,o.sum,o.kind,...o.eras].join(' ').toLowerCase().includes(s)))}
-  else if(sel||peeked){const sel=peeked||SEL();hit=new Set([sel,...kids(sel),...ALL.filter(e=>e.era&&sel.eras.includes(e.key))])}
-  chart.classList.toggle('dim',!!hit);
+  else if(sel||peeked){const sel=peeked||SEL();hit=new Set([sel,...kids(sel),...linked(sel).map(l=>l.o),...ALL.filter(e=>e.era&&sel.eras.includes(e.key))])}
+  chart.classList.toggle('dim',!!hit);const me=q?null:peeked||sel;
+  LINKS.forEach(l=>l.el?.classList.toggle('hot',!!me&&(l.a===me||l.b===me)));
   nodes.forEach((els,o)=>els.forEach(el=>{el.classList.toggle('on',!!hit?.has(o));el.classList.toggle('sel',o===sel);if(el.className.startsWith('t')){const v=!!hit?.has(o)||!!hit&&kids(o).some(k=>hit.has(k)&&k.lane===o.lane);[el.parentNode,el.parentNode.wash].forEach(b=>b.classList.toggle('on',v))}}));
   return hit;
 }
@@ -196,10 +219,10 @@ function pick(o){
   const sect=(t,l)=>{if(l.length)c.append(mk('h3','',t),...l.map(row))};
   sect('속한 시대·사조',ALL.filter(e=>e.era&&o.eras.includes(e.key)));
   if(o.era)sect('여기에 담긴 항목',kids(o).sort((a,b)=>a.s-b.s));
-  const names=String(o.rel||'').split(';').map(s=>s.trim()).filter(Boolean);
-  if(names.length)c.append(mk('h3','','관련 항목'),...names.map(s=>{const f=ALL.filter(a=>a!==o&&s.startsWith(a.key)).sort((a,b)=>b.key.length-a.key.length)[0];const m=f&&s.slice(f.key.length).trim();if(!f)return mk('p','',s);const r=row(f);if(m)r.lastChild.textContent+=' '+m;return r}));
+  const rel=linked(o);
+  if(rel.length||o.lost.length)c.append(mk('h3','','관련 항목'),...rel.map(l=>{const r=row(l.o);if(l.why)r.lastChild.append(mk('em','',' '+l.why));return r}),...o.lost.map(t=>mk('p','',t)));
   const E=o.e??o.s,g=a=>Math.max(0,a.s-E,o.s-(a.e??a.s)),r=o.s<1900?25:3;
-  sect('같은 무렵, 다른 분야',ALL.filter(a=>G[a.lane]!==G[o.lane]&&!o.eras.includes(a.key)&&!a.eras.includes(o.key)&&g(a)<=r).sort((a,b)=>g(a)-g(b)||Math.abs(a.s-o.s)-Math.abs(b.s-o.s)).slice(0,6));
+  sect('같은 무렵, 다른 분야',ALL.filter(a=>G[a.lane]!==G[o.lane]&&!o.eras.includes(a.key)&&!a.eras.includes(o.key)&&!rel.some(l=>l.o===a)&&g(a)<=r).sort((a,b)=>g(a)-g(b)||Math.abs(a.s-o.s)-Math.abs(b.s-o.s)).slice(0,6));
   pic(o).then(p=>{if(p&&!p.yt&&p.page&&sel===o){const a=link(p.page,'사진: 위키백과');a.className='src';c.append(a)}});
   c.hidden=false;c.scrollTop=0;c.classList.remove('in2');void c.offsetWidth;c.classList.add('in2');mark();
 }
@@ -226,6 +249,7 @@ $('q').onkeydown=e=>{if(e.key==='Enter'&&q){const h=[...mark()].sort((a,b)=>a.s-
 $('jump').onchange=e=>{if(e.target.value!=='')jump(+e.target.value);e.target.value=''};
 $('zoom').value=String(zoom).replace('0.','.');
 $('zoom').onchange=e=>{const y=nowYear();zoom=+e.target.value;store.set('zoom',zoom);draw();keep(y)};
+$('link').onclick=()=>{lines=!lines;store.set('lines',lines);wires();mark()};
 addEventListener('keydown',e=>{if(e.key==='Escape'){unpeek();close()}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&sel&&!$('card').hidden&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&!/INPUT|SELECT|IFRAME/.test(document.activeElement?.tagName))$('card').querySelectorAll('.nav button')[e.key==='ArrowLeft'?0:1]?.click()});
 // 제목뿐 아니라 색칠된 블록 어디에 올려도 미리보기를 띄운다
