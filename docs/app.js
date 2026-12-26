@@ -1,7 +1,7 @@
 {
 const CFG=window.TIMELINE_CONFIG||{},SNAP=window.TIMELINE_SNAPSHOT;
 // 세로줄 9개와, 그것을 묶는 분야 6개. 음악만 안에서 네 줄로 나뉜다.
-const LANES=['한국사','세계사','클래식','락','전자음악','기타 음악','영화','사상','기타'],W=[1.9,2.35,.9,1.65,1.1,1.1,1.1,1.1,1.1];
+const LANES=['한국사','세계사','클래식','락','전자음악','기타 음악','영화','사상','기타'],W=[1.9,2.35,1.55,1.65,1.1,1.1,1.1,1.1,1.1];
 const GROUPS=[['🇰🇷','한국사',[0]],['🌍','세계사',[1]],['🎵','음악',[2,3,4,5]],['🎬','영화',[6]],['💡','사상',[7]],['🎨','기타',[8]]];
 const G=[0,1,2,2,2,2,3,4,5],col=i=>`var(--k${G[i]})`;
 const $=i=>document.getElementById(i),chart=$('chart');
@@ -24,10 +24,10 @@ const PICK=Object.entries(EM.pick);
 const emo=o=>(PICK.find(([k])=>o.name.includes(k))||rule(o))[+PICK.some(([k])=>o.name.includes(k))];
 // 이모지는 시대·사조에만 붙인다. 개별 사건과 작품은 이름만 쓴다
 const lab=o=>(o.era?emo(o)+' ':'')+brief(o.name);
-// 클래식 작품의 작곡가. 제목에 이미 있으면 되풀이하지 않는다
-const by=o=>o.by&&!o.name.includes(o.by)?' · '+o.by:'';
-// 연도 옆에 쓰는 나라. 맨 앞 지역만 쓰고, 한국사 칼럼이거나 제목·작곡가로 알 수 있으면 뺀다
-const land=o=>{const c=split(o.region)[0];return c&&!/^(세계|기타)$/.test(c)&&o.lane!==0&&!o.name.includes(c)&&!o.by?' · '+c:''};
+// 클래식 작품의 작곡가
+const by=o=>o.by?' · '+o.by:'';
+// 연도 옆에 쓰는 나라. 맨 앞 지역만 쓰고, 한국사 칼럼이거나 제목으로 알 수 있으면 뺀다
+const land=o=>{const c=split(o.region)[0];return c&&!/^(세계|기타)$/.test(c)&&o.lane!==0&&!o.name.includes(c)?' · '+c:''};
 const urls=o=>String(o.url||'').split(/\s+/).filter(u=>/^https:\/\//.test(u));
 const ytId=u=>{try{const x=new URL(u),h=x.hostname.replace(/^(www|m|music)\./,'');const id=h==='youtu.be'?x.pathname.slice(1).split('/')[0]:h==='youtube.com'?(x.searchParams.get('v')||(x.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/)||[])[1]):'';return /^[\w-]{11}$/.test(id||'')?id:null}catch{return null}};
 const video=o=>urls(o).map(ytId).find(Boolean);
@@ -80,8 +80,8 @@ function scatter(list,L,right,left){
   const T=[],B=[],D=[],done=[],G=12; // 글자, 기간 선, 점과 세로선이 차지한 자리
   const hit=(a,l)=>l.filter(b=>a[0]<b[1]&&b[0]<a[1]&&a[2]<b[3]&&b[2]<a[3]);
   list.sort((a,b)=>a.s-b.s||(a.e??a.s)-(b.e??b.s)).forEach(o=>{
-    const y=Y(o.s),y2=o.e>o.s?y+Math.max(6,Y(o.e)-y):y,p=put(o,mk('button','p',lab(o))),yr=mk('small','',span(o)),tag=by(o)||land(o);
-    if(tag)yr.append(' · ',mk('span','',tag.slice(3)));p.prepend(yr);L.append(p);
+    const y=Y(o.s),y2=o.e>o.s?y+Math.max(6,Y(o.e)-y):y,p=put(o,mk('button','p',lab(o))),yr=mk('small','',span(o)),tags=[by(o),land(o)].filter(Boolean);
+    tags.forEach(t=>yr.append(' · ',mk('span','',t.slice(3))));p.prepend(yr);L.append(p);
     const size=w=>{p.style.width=typeof w==='number'?w+'px':w;return[Math.ceil(p.getBoundingClientRect().width),p.offsetHeight]};
     const x0=left(y-10,Math.max(y+60,y2)),room=right-x0,full=size('max-content')[0]+1,least=Math.max(56,size('min-content')[0]+1);
     const cap=Math.min(full,room>=150?Math.max(least,room/2):room),widths=[...new Set([cap,Math.min(cap,least)])];
@@ -109,7 +109,7 @@ function scatter(list,L,right,left){
 }
 let UW=store.get('w',{})||{},LW={}; // 사용자가 바꾼 비율, 지금 그려진 너비(px)
 // 사건 없이 시대만 있는 칼럼은 좁게 둔다
-const wt=i=>+UW[i]>0?+UW[i]:ALL.some(o=>o.lane===i&&!o.era)?W[i]:.78;
+const wt=i=>+UW[i]>0?+UW[i]:ALL.some(o=>o.lane===i&&!o.era)?W[i]:.98;
 function draw(){
   nodes=new Map();chart.replaceChildren();scale();
   const vis=shown(),total=chart.clientWidth,rail=total<560?42:56;
