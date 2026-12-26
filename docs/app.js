@@ -1,7 +1,7 @@
 {
 const CFG=window.TIMELINE_CONFIG||{},SNAP=window.TIMELINE_SNAPSHOT;
 // 세로줄 9개와, 그것을 묶는 분야 6개. 음악만 안에서 네 줄로 나뉜다.
-const LANES=['한국사','세계사','클래식','락','전자음악','기타 음악','영화','사상','기타'],W=[1.15,2,.85,.95,.85,.85,.85,.85,.85];
+const LANES=['한국사','세계사','클래식','락','전자음악','기타 음악','영화','사상','기타'],W=[1.9,2.35,.9,1.65,1.1,1.1,1.1,1.1,1.1];
 const GROUPS=[['🇰🇷','한국사',[0]],['🌍','세계사',[1]],['🎵','음악',[2,3,4,5]],['🎬','영화',[6]],['💡','사상',[7]],['🎨','기타',[8]]];
 const G=[0,1,2,2,2,2,3,4,5],col=i=>`var(--k${G[i]})`;
 const $=i=>document.getElementById(i),chart=$('chart');
@@ -75,33 +75,44 @@ function shown(){const m=maxLanes(chart.clientWidth);let l=on.filter(has);if(!l.
 const OF=new WeakMap(); // 화면 요소 → 항목
 function put(o,el){OF.set(el,o);el.onclick=()=>pick(o);el.onfocus=()=>{if(el.matches(':focus-visible')){const b=el.getBoundingClientRect();peek(o,{clientX:b.right,clientY:b.top},0)}};el.onblur=()=>unpeek();(nodes.get(o)||nodes.set(o,[]).get(o)).push(el);return el}
 
-// 사건은 실제 연도에 점을 찍고, 가까운 것끼리 겹치면 옆 칸으로 옮긴다. 옆이 비어 있으면 글자를 넓게 편다
-function scatter(list,L,x,w,min,left){
-  const n=Math.max(1,Math.min(3,Math.floor(w/min))),cw=w/n;let ps=[];
-  const all=list.sort((a,b)=>a.s-b.s||(a.e??a.s)-(b.e??b.s)).map(o=>{
+// 사건은 실제 연도에 점을 찍는다. 가까운 것끼리는 옆으로 나란히 놓고, 옆에도 자리가 없을 때만 글자를 아래로 내린다.
+// 같은 해의 항목이 나란히 놓이면 가로선으로 잇는다
+function scatter(list,L,right,left){
+  const T=[],B=[],D=[],done=[],G=12; // 글자, 기간 선, 점과 세로선이 차지한 자리
+  const hit=(a,l)=>l.filter(b=>a[0]<b[1]&&b[0]<a[1]&&a[2]<b[3]&&b[2]<a[3]);
+  list.sort((a,b)=>a.s-b.s||(a.e??a.s)-(b.e??b.s)).forEach(o=>{
     const y=Y(o.s),y2=o.e>o.s?y+Math.max(6,Y(o.e)-y):y,p=put(o,mk('button','p',lab(o))),yr=mk('small','',span(o)),tag=by(o)||land(o);
     if(tag)yr.append(' · ',mk('span','',tag.slice(3)));p.prepend(yr);L.append(p);
-    return{p,y,y2,dx:n===1?x-left(y-10,Math.max(y+60,y2)):0}});
-  // 글자가 이어 붙는 항목끼리는 왼쪽 끝을 맞춘다. 안 맞추면 점이 앞 항목의 글자를 가린다
-  for(let again=true;again;){again=false;const free=Array(n).fill(0),line=Array(n).fill(0);
-    ps=all.map(({p,y,y2,dx})=>{p.style.width=cw-4+dx+'px';
-      const cost=c=>Math.max(0,free[c]-(y-10))+(line[c]>y?12:0);
-      let c=0;for(let i=1;i<n;i++)if(cost(i)<cost(c))c=i;
-      const top=Math.max(y-10,free[c]);free[c]=top+p.offsetHeight+4;line[c]=Math.max(line[c],y2);
-      return{p,c,dx,y,y2,top,end:Math.max(free[c],y2)}});
-    if(n===1)ps.forEach((r,i)=>{if(i&&r.top>r.y-10&&all[i].dx!==all[i-1].dx){all[i].dx=all[i-1].dx=Math.min(all[i].dx,all[i-1].dx);again=true}})}
-  ps.forEach(r=>{
-    const X=x+r.c*cw-r.dx,bot=r.top+r.p.offsetHeight;let sp=1;
-    while(r.c+sp<n&&!ps.some(k=>k.c===r.c+sp&&Math.min(k.top,k.y-4)<bot&&k.end>r.top))sp++;
-    r.p.style.cssText=`left:${X}px;top:${r.top}px;width:${cw*sp-4+r.dx}px`;
+    const size=w=>{p.style.width=typeof w==='number'?w+'px':w;return[Math.ceil(p.getBoundingClientRect().width),p.offsetHeight]};
+    const x0=left(y-10,Math.max(y+60,y2)),room=right-x0,full=size('max-content')[0]+1,least=Math.max(56,size('min-content')[0]+1);
+    const cap=Math.min(full,room>=150?Math.max(least,room/2):room),widths=[...new Set([cap,Math.min(cap,least)])];
+    // 점 주변(세로선 포함)은 남의 글자를, 글자는 남의 글자와 선을 피한다
+    const bad=(x,w,h,top,strict)=>[...hit([x+G,x+w,top,top+h],[...T,...B,...D]),...hit([x-1,x+G-2,y-5,Math.max(y2,top>y-6?top+18:y+5)],strict?[...T,...B]:T)];
+    const xs=[...new Set([x0,...done.filter(d=>d.x>=x0).map(d=>d.x),...[...T,...B].filter(b=>b[1]>x0&&b[3]>y-14&&b[2]<y+90).map(b=>b[1]+5)])].filter(x=>x>=x0).sort((a,b)=>a-b);
+    let best=null;
+    for(const w of widths){const h=size(w)[1],x=xs.find(x=>x+w<=right+.5&&!bad(x,w,h,y-10,true).length);if(x!=null){best={x,w,h,top:y-10};break}}
+    if(!best)for(const x of new Set([...xs,...done.map(d=>d.x)])){const w=Math.min(cap,right-x);if(w<Math.min(least,room)-.5)continue;const h=size(w)[1];let top=y-10,ok=false;
+      for(let k=0;k<40;k++){const b=bad(x,w,h,top,false);if(!b.length){ok=true;break}const n=Math.max(...b.map(v=>v[3]))+.5;if(n<=top)break;top=n}
+      if(ok&&x>=left(y-10,top+h-2)&&(!best||top<best.top-1))best={x,w,h,top}}
+    if(!best){const w=Math.min(cap,room);best={x:x0,w,h:size(w)[1],top:Math.max(y-10,...T.map(b=>b[3]))}}
+    const {x,w,h,top}=best;T.push([x+G,x+w,top,top+h+1]);if(y2>y)B.push([x-1,x+9,y,y2]);D.push([x-1,x+G-2,y-5,top>y-6?top+18:y+5]);
+    done.push({o,p,x,w,h,top,y,y2})});
+  done.forEach((r,i)=>{
+    // 오른쪽이 비어 있으면 글자를 넓게 편다
+    const lim=Math.min(right,...[...T,...B,...D].filter((b,k)=>b[0]>r.x+r.w-1&&b[2]<r.top+r.h&&b[3]>r.top).map(b=>b[0]-3));
+    r.p.style.cssText=`left:${r.x}px;top:${r.top}px;width:${Math.max(r.w,Math.min(lim-r.x,240))}px`;
+    const line=(c,x,y,h,w)=>{const u=mk('i',c);u.style.cssText=`left:${x}px;top:${y}px;height:${h}px`+(w?`;width:${w}px`:'');L.append(u)};
     // 여러 해 이어진 사건은 점 아래로 기간만큼 선을 긋는다
-    if(r.y2>r.y){const u=mk('i','dur');u.style.cssText=`left:${X+2}px;top:${r.y}px;height:${r.y2-r.y}px`;L.append(u)}
-    const d=mk('i','dot');d.style.cssText=`left:${X}px;top:${r.y-4}px`;L.append(d);
-    if(r.top>r.y-6){const t=mk('i','stem');t.style.cssText=`left:${X+4}px;top:${r.y}px;height:${r.top-r.y+18}px`;L.append(t)}});
-  return Math.max(0,...ps.map(r=>r.end));
+    if(r.y2>r.y)line('dur',r.x+2,r.y,r.y2-r.y);
+    line('dot',r.x,r.y-4,9);
+    if(r.top>r.y-6)line('stem',r.x+4,r.y,r.top-r.y+18);
+    const m=done.slice(0,i).filter(d=>d.o.s===r.o.s&&d.x!==r.x).pop();
+    if(m){const a=Math.min(m.x,r.x),b=Math.max(m.x,r.x);if(!hit([a+4,b+4,r.y-12,r.y-10.5],T).length)line('same',a+4,r.y-11,9,Math.abs(m.x-r.x)+1.5)}});
+  return Math.max(0,...done.map(r=>Math.max(r.top+r.h+4,r.y2)));
 }
 let UW=store.get('w',{})||{},LW={}; // 사용자가 바꾼 비율, 지금 그려진 너비(px)
-const wt=i=>+UW[i]>0?+UW[i]:W[i];
+// 사건 없이 시대만 있는 칼럼은 좁게 둔다
+const wt=i=>+UW[i]>0?+UW[i]:ALL.some(o=>o.lane===i&&!o.era)?W[i]:.78;
 function draw(){
   nodes=new Map();chart.replaceChildren();scale();
   const vis=shown(),total=chart.clientWidth,rail=total<560?42:56;
@@ -127,8 +138,9 @@ function draw(){
       b.style.cssText=`left:${c*rw+2}px;width:${rw-3}px;top:${y0}px;height:${y1-y0-2}px`;OF.set(b,o);b.onclick=e=>{if(e.target===b)pick(o)};
       const t=put(o,mk('button','t')),v=mk('span'),yr=mk('small','',span(o));v.append(...lab(o).split(/([가-힣]+)/).filter(Boolean).map(k=>/[가-힣]/.test(k)?mk('b','',k):k),yr);t.append(v);t.setAttribute('aria-label',o.name+' '+span(o));t.style.maxHeight=y1-y0-2+'px';
       b.append(t);L.append(b);if(v.scrollHeight>v.clientHeight+1)yr.remove();bottom=Math.max(bottom,y1)});
-    const pad=small?5:9,x0=cols.length*rw+pad,left=(a,b)=>Math.max(0,...rails.filter(r=>r.y0<b&&r.y1>a).map(r=>r.c+1))*rw+pad,pts=mine.filter(o=>!o.era);
-    if(pts.length)bottom=Math.max(bottom,scatter(pts,L,x0,cwid-x0,small?80:112,left));
+    const pad=small?5:9,pts=mine.filter(o=>!o.era);
+    const left=(a,b)=>Math.max(0,...rails.filter(r=>r.y0<b&&r.y1>a).map(r=>r.c+1))*rw+pad;
+    if(pts.length)bottom=Math.max(bottom,scatter(pts,L,cwid-1,left));
   });
   chart.style.height=bottom+30+'px';mark();now();
 }
