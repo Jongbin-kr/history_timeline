@@ -115,7 +115,7 @@ footer{max-width:1360px;margin:auto;padding:20px 16px 90px;color:var(--soft);fon
 .band{background:color-mix(in srgb,var(--c) 38%,var(--bg))}
 .band .t{writing-mode:vertical-rl;width:100%;padding:7px 0;font-size:14px;line-height:1.3;overflow:hidden;display:flex;align-items:center;justify-content:flex-start}
 .band .t span{display:block;max-height:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.band .t b{font-weight:inherit;letter-spacing:-.04em}
+.band .t b{font-weight:inherit;letter-spacing:-.1em}
 .band .t i{font-style:normal;margin-inline-end:5px}
 .band .t small{display:inline;letter-spacing:0;margin-inline-start:6px;font-size:12px}
 .lane>.p{background:none}
