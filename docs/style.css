@@ -127,6 +127,7 @@ footer{max-width:1360px;margin:auto;padding:20px 16px 90px;color:var(--soft);fon
 #wires path{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 5;opacity:.42}
 .dim #wires path{opacity:.1}
 .cap{position:absolute;z-index:3;width:max-content;max-width:190px;padding:1px 7px;background:var(--bg);border:1px solid var(--ink);border-radius:4px;font-size:12px;line-height:1.4;pointer-events:none}
+.cap.soft{border-color:color-mix(in srgb,var(--ink) 35%,var(--bg));color:color-mix(in srgb,var(--ink) 82%,var(--bg));font-size:11.5px;padding:0 6px}
 #chart:not(.wired) #wires path{opacity:0}
 #chart.dim #wires path.hot{opacity:1;stroke-width:2}
 #link{display:flex;align-items:center;gap:7px;color:var(--soft);white-space:nowrap}

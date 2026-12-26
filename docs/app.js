@@ -81,16 +81,20 @@ function wires(){
     v.append(e);l.el=e});
   chart.append(v);chart.classList.toggle('wired',lines);
 }
-// 마우스를 올리거나 누른 항목의 선 위에 이유를 적는다. 화면 안에서 다른 글자와 겹치지 않는 자리를 고른다
+// 선 위에 이유를 적는다. 연결선을 켜면 모두, 항목을 가리키거나 누르면 그 항목의 것만 보여준다. 다른 글자를 가리지 않는 자리를 고른다
+const words=p=>[...(p.querySelector('small')?.childNodes||[]),...p.childNodes].filter(n=>n.textContent.trim()&&n.nodeName!=='SMALL').flatMap(n=>{const r=document.createRange();r.selectNodeContents(n);return[...r.getClientRects()]});
 function captions(){
-  chart.querySelectorAll('.cap').forEach(e=>e.remove());const me=q?null:peeked||sel;if(!me)return;
-  const c=chart.getBoundingClientRect(),top=$('bar').getBoundingClientRect().bottom+4,box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right+3&&b.left<a.right+3&&a.top<b.bottom+2&&b.top<a.bottom+2;
-  const hard=[tip,$('card')].filter(e=>!e.hidden).map(box),text=[...chart.querySelectorAll('.p.on')].map(box),rest=[...chart.querySelectorAll('.p:not(.on),.band')].map(box);
-  LINKS.filter(l=>l.el&&l.why&&(l.a===me||l.b===me)).forEach(l=>{
-    const e=mk('div','cap',l.why.replace(/^[(（]\s*|\s*[)）]$/g,'')),n=l.el.getTotalLength();chart.append(e);const w=e.offsetWidth,h=e.offsetHeight;let best=null;
-    for(let k=0;k<=36;k++){const t=.5+(k%2?1:-1)*Math.ceil(k/2)*.025,p=l.el.getPointAtLength(n*t),x=Math.max(0,Math.min(c.width-w,p.x-w/2)),y=p.y-h/2,b={left:c.left+x,right:c.left+x+w,top:c.top+y,bottom:c.top+y+h};
-      if(b.top<top||b.bottom>innerHeight-4||hard.some(o=>hit(b,o)))continue;
-      const bad=text.filter(o=>hit(b,o)).length*10+rest.filter(o=>hit(b,o)).length+k*.02;if(!best||bad<best.bad)best={x,y,b,bad}}
+  chart.querySelectorAll('.cap').forEach(e=>e.remove());const me=q?null:peeked||sel;if(!me&&(!lines||q))return;
+  const use=LINKS.filter(l=>l.el&&l.why&&(!me||l.a===me||l.b===me));if(!use.length)return;
+  const c=chart.getBoundingClientRect(),top=$('bar').getBoundingClientRect().bottom+4,box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right+3&&b.left<a.right+3&&a.top<b.bottom+1&&b.top<a.bottom+1;
+  const hard=me?[tip,$('card')].filter(e=>!e.hidden).map(box):[],text=[...[...chart.querySelectorAll(me?'.p.on':'.p')].flatMap(words),...[...chart.querySelectorAll('.dot')].map(box)],rest=[...(me?[...chart.querySelectorAll('.p:not(.on)')].flatMap(words):[]),...[...chart.querySelectorAll('.band')].map(box)];
+  use.forEach(l=>{
+    const e=mk('div','cap'+(me?'':' soft'),l.why.replace(/^[(（]\s*|\s*[)）]$/g,'')),n=l.el.getTotalLength();chart.append(e);const w=e.offsetWidth,h=e.offsetHeight;let best=null;
+    // 선의 가운데부터 양끝으로, 자리가 없으면 선 바로 옆이나 위아래도 찾는다
+    for(const [dx,dy,far] of [[0,0,0],[w/2+6,0,.5],[-w/2-6,0,.5],[0,-h/2-5,.5],[0,h/2+5,.5],[w/2+6,-h,.8],[w/2+6,h,.8],[-w/2-6,-h,.8],[-w/2-6,h,.8]])for(let k=0;k<=36;k++){
+      const t=.5+(k%2?1:-1)*Math.ceil(k/2)*.025,p=l.el.getPointAtLength(n*t),x=Math.max(0,Math.min(c.width-w,p.x+dx-w/2)),y=p.y+dy-h/2,b={left:c.left+x,right:c.left+x+w,top:c.top+y,bottom:c.top+y+h};
+      if(me&&(b.top<top||b.bottom>innerHeight-4)||hard.some(o=>hit(b,o)))continue;
+      const bad=text.filter(o=>hit(b,o)).length*10+rest.filter(o=>hit(b,o)).length+far+k*.02;if(!best||bad<best.bad)best={x,y,b,bad}}
     if(!best||best.bad>=10)return e.remove();
     e.style.left=best.x+'px';e.style.top=best.y+'px';hard.push(best.b)});
 }
