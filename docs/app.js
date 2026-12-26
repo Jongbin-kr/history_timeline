@@ -325,7 +325,8 @@ function csv(t){const rows=[];let row=[],c='',inq=false;
     else if(ch==='"')inq=true;else if(ch===','){row.push(c);c=''}
     else if(ch==='\n'){row.push(c);rows.push(row);row=[];c=''}else if(ch!=='\r')c+=ch}
   if(c||row.length){row.push(c);rows.push(row)}return rows}
-async function load(url,need){const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw Error(res.status);
+// 주소가 같으면 구글이 예전 사본을 줄 때가 있어 매번 다른 값을 붙인다
+async function load(url,need){const res=await fetch(url+'&t='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error(res.status);
   const v=csv((await res.text()).replace(/^\uFEFF/,''));if(!need.every(k=>v[0]?.includes(k)))throw Error('열 이름이 다름');return v}
 (async()=>{
   if(!CFG.itemsCsv||!CFG.erasCsv)return;
