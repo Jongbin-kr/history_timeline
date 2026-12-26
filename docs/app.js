@@ -76,7 +76,6 @@ const OF=new WeakMap(); // 화면 요소 → 항목
 function put(o,el){OF.set(el,o);el.onclick=()=>pick(o);el.onfocus=()=>{if(el.matches(':focus-visible')){const b=el.getBoundingClientRect();peek(o,{clientX:b.right,clientY:b.top},0)}};el.onblur=()=>unpeek();(nodes.get(o)||nodes.set(o,[]).get(o)).push(el);return el}
 
 // 사건은 실제 연도에 점을 찍는다. 가까운 것끼리는 옆으로 나란히 놓고, 옆에도 자리가 없을 때만 글자를 아래로 내린다.
-// 같은 해의 항목이 나란히 놓이면 가로선으로 잇는다
 function scatter(list,L,right,left){
   const T=[],B=[],D=[],done=[],G=12; // 글자, 기간 선, 점과 세로선이 차지한 자리
   const hit=(a,l)=>l.filter(b=>a[0]<b[1]&&b[0]<a[1]&&a[2]<b[3]&&b[2]<a[3]);
@@ -97,7 +96,7 @@ function scatter(list,L,right,left){
     if(!best){const w=Math.min(cap,room);best={x:x0,w,h:size(w)[1],top:Math.max(y-10,...T.map(b=>b[3]))}}
     const {x,w,h,top}=best;T.push([x+G,x+w,top,top+h+1]);if(y2>y)B.push([x-1,x+9,y,y2]);D.push([x-1,x+G-2,y-5,top>y-6?top+18:y+5]);
     done.push({o,p,x,w,h,top,y,y2})});
-  done.forEach((r,i)=>{
+  done.forEach(r=>{
     // 오른쪽이 비어 있으면 글자를 넓게 편다
     const lim=Math.min(right,...[...T,...B,...D].filter((b,k)=>b[0]>r.x+r.w-1&&b[2]<r.top+r.h&&b[3]>r.top).map(b=>b[0]-3));
     r.p.style.cssText=`left:${r.x}px;top:${r.top}px;width:${Math.max(r.w,Math.min(lim-r.x,240))}px`;
@@ -105,9 +104,7 @@ function scatter(list,L,right,left){
     // 여러 해 이어진 사건은 점 아래로 기간만큼 선을 긋는다
     if(r.y2>r.y)line('dur',r.x+2,r.y,r.y2-r.y);
     line('dot',r.x,r.y-4,9);
-    if(r.top>r.y-6)line('stem',r.x+4,r.y,r.top-r.y+18);
-    const m=done.slice(0,i).filter(d=>d.o.s===r.o.s&&d.x!==r.x).pop();
-    if(m){const a=Math.min(m.x,r.x),b=Math.max(m.x,r.x);if(!hit([a+4,b+4,r.y-12,r.y-10.5],T).length)line('same',a+4,r.y-11,9,Math.abs(m.x-r.x)+1.5)}});
+    if(r.top>r.y-6)line('stem',r.x+4,r.y,r.top-r.y+18);});
   return Math.max(0,...done.map(r=>Math.max(r.top+r.h+4,r.y2)));
 }
 let UW=store.get('w',{})||{},LW={}; // 사용자가 바꾼 비율, 지금 그려진 너비(px)

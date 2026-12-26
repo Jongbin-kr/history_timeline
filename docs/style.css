@@ -121,4 +121,3 @@ footer{max-width:1360px;margin:auto;padding:20px 16px 90px;color:var(--soft);fon
 .dim .wash:not(.on){background:color-mix(in srgb,var(--c) 4%,transparent)}
 .dim .wash.on{background:color-mix(in srgb,var(--c) 18%,transparent)}
 @media(max-width:640px){.band .t{font-size:13px;padding:5px 0}}
-.same{position:absolute;z-index:1;border:1.5px solid var(--c);border-bottom:0;pointer-events:none}
